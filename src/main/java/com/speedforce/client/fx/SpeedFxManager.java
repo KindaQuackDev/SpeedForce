@@ -173,7 +173,7 @@ public final class SpeedFxManager {
         // Random arc snaps around the runner.
         if (RANDOM.nextFloat() < (moving ? 0.06f + (float) Math.min(fx.speed, 4.0) * 0.05f : 0.015f)) {
             level.playLocalSound(player.getX() + RANDOM.nextGaussian() * 0.6, player.getY() + 1.0, player.getZ() + RANDOM.nextGaussian() * 0.6,
-                    ModSounds.CRACKLE.get(), SoundSource.PLAYERS, 0.25f + RANDOM.nextFloat() * 0.25f, 0.8f + RANDOM.nextFloat() * 0.6f, false);
+                    ModSounds.CRACKLE.get(), SoundSource.PLAYERS, 0.5f + RANDOM.nextFloat() * 0.4f, 0.8f + RANDOM.nextFloat() * 0.6f, false);
         }
 
         // --- the sound barrier
