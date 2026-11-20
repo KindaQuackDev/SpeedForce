@@ -39,6 +39,10 @@ public record SpeedData(boolean speedster, boolean active, int level, LightningC
         return new SpeedData(speedster, active, value, color);
     }
 
+    public SpeedData withColor(LightningColor value) {
+        return new SpeedData(speedster, active, level, value);
+    }
+
     /** Current effective level: 0 when powered down. */
     public int effectiveLevel() {
         return active ? level : 0;

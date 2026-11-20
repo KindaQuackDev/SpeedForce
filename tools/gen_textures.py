@@ -37,24 +37,24 @@ SIZE = 16
 # Static palette (RGBA). Light comes from the upper left.
 STONE_PALETTE = {
     ".": (0, 0, 0, 0),           # transparent
-    "O": (44, 2, 12, 255),       # outline, dark maroon
-    "1": (76, 6, 20, 255),       # deepest blood red (shadow facets)
-    "2": (112, 10, 28, 255),     # dark red
-    "3": (152, 16, 34, 255),     # mid red
-    "4": (192, 28, 42, 255),     # crimson
-    "5": (228, 52, 56, 255),     # scarlet
-    "6": (255, 108, 96, 255),    # pale scarlet highlight
-    "W": (255, 246, 238, 255),   # specular glint
+    "O": (42, 50, 68, 255),      # outline, cold dark slate
+    "1": (106, 120, 144, 255),   # deepest blue-grey (shadow facets)
+    "2": (138, 152, 176, 255),   # dark blue-grey
+    "3": (169, 182, 200, 255),   # cool mid grey
+    "4": (203, 213, 226, 255),   # cool light grey
+    "5": (233, 238, 245, 255),   # pearl white
+    "6": (247, 250, 253, 255),   # near-white highlight
+    "W": (255, 255, 255, 255),   # specular glint
 }
 
 # Live slots, indexed by pulse level 0..3:
 #   h = highlight pixels that brighten with the pulse
-#   a = outer ring of the inner glow
-#   b = glowing core
+#   a = outer ring of the inner glow (faint ice blue)
+#   b = glowing core (ice blue -> white)
 STONE_LIVE = {
-    "h": [(240, 64, 62, 255), (248, 84, 74, 255), (255, 104, 90, 255), (255, 124, 108, 255)],
-    "a": [(172, 22, 38, 255), (182, 30, 36, 255), (194, 40, 34, 255), (208, 52, 32, 255)],
-    "b": [(200, 38, 40, 255), (218, 56, 34, 255), (234, 80, 32, 255), (248, 106, 36, 255)],
+    "h": [(232, 238, 247, 255), (240, 245, 252, 255), (248, 251, 255, 255), (255, 255, 255, 255)],
+    "a": [(180, 198, 222, 255), (192, 211, 235, 255), (206, 224, 247, 255), (220, 236, 255, 255)],
+    "b": [(208, 224, 246, 255), (222, 236, 253, 255), (236, 245, 255, 255), (250, 253, 255, 255)],
 }
 
 # 16x16 map. Gem occupies cols 2..13 (12 px) and rows 2..14 (13 px).
@@ -83,8 +83,8 @@ STONE_MAP = [
 # Pulse level per frame (8 frames, 3 ticks each = 1.2 s loop).
 STONE_PULSE = [0, 1, 2, 3, 3, 2, 1, 0]
 
-SPARK_HEAD = (255, 214, 110, 255)
-SPARK_TRAIL = (255, 132, 34, 255)
+SPARK_HEAD = (255, 255, 255, 255)
+SPARK_TRAIL = (186, 218, 255, 255)
 # frame -> list of (x, y, colour); the spark runs down the lit pavilion facet.
 STONE_SPARK = {
     3: [(5, 7, SPARK_HEAD)],

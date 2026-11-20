@@ -1,8 +1,8 @@
 # SpeedForce
 
 Speedster powers for Minecraft (NeoForge 1.21.1). Use a **Philosopher's Stone** to bond with the Speed Force for
-good: super speed up to Mach 3, orange lightning that crackles off you and streams along your wake, and cinematic
-camera, screen and sound effects.
+good: super speed up to Mach 3, lightning that crackles off you and streams along your wake, and cinematic camera,
+screen and sound effects. The stone's power is Savitar's: white lightning with a faint blue tint.
 
 ## Playing
 
@@ -34,14 +34,19 @@ Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
 
 At the highest levels you will outrun chunk loading; the world ahead catches up when you slow down.
 
+**Operator commands:** `/speedforce color <savitar|orange> [players]` changes lightning colour;
+`/speedforce revoke [players]` removes powers (handy for re-testing the stone).
+
 ### Effects
-- Orange lightning trail and body arcs (three-layer additive ribbons, drawn for every speedster you can see)
+- Lightning trail and body arcs (three-layer additive ribbons, drawn for every speedster you can see). Colours:
+  Savitar white (from the Philosopher's Stone) and CW orange (reserved for a future power source)
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns
-- Sonic booms (shock ring, flash, camera punch and a MACH banner) at Mach 1, 2 and 3
+- Sonic booms (shock ring, flash and camera punch) at Mach 1, 2 and 3
 - Ground debris, water spray, embers and sparks
-- Speedometer HUD, level-shift banner, and speed-modulated energy/wind loops plus power-up, power-down, gear-shift and
-  crackle sounds
+- Speed gauge: a slim vertical bar on the right edge (live speed, linear up to Mach 3 with M1/M2/M3 marks, a notch for
+  the selected level, m/s readout underneath); level changes and Mach barriers show on the action bar
+- Speed-modulated energy/wind loops plus power-up, power-down, gear-shift and crackle sounds
 
 Every visual can be turned down or off in *Mods → SpeedForce → Config* (client settings).
 
@@ -59,5 +64,6 @@ Every visual can be turned down or off in *Mods → SpeedForce → Config* (clie
 - `src/main/java/com/speedforce/mixin`: water running, relaxed "moved too quickly" check for speedsters
 - `tools/gen_sounds.py`, `tools/gen_textures.py`: reproducible generators for the sound effects and stone texture
 
-**Adding a lightning colour:** add an entry to `power/LightningColor` (core / body / glow RGB). The renderer,
-particles, HUD and screen tint all read from it; `SpeedData.color` is already saved and synced per player.
+**Adding a lightning colour:** append an entry to `power/LightningColor` (core / body / glow RGB). The renderer,
+particles, HUD and screen tint all read from it; `SpeedData.color` is saved and synced per player, and each power
+source grants its own colour (the stone grants `SAVITAR`).

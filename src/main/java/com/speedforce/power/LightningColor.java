@@ -4,16 +4,21 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Colour of a speedster's lightning. Only orange (CW-style) exists for now. To add a colour, add an entry here
- * plus a lang key: the renderer, particles, HUD and post-processing tint all read from this enum.
+ * Colour of a speedster's lightning. The renderer, particles, HUD and screen tint all read from this enum; to add a
+ * colour, append an entry (ids are sent by ordinal, so only ever append) plus its lang key.
+ * <ul>
+ *   <li>{@link #ORANGE}: CW-style; reserved for a future way of gaining speed.</li>
+ *   <li>{@link #SAVITAR}: white with a very faint blue tint; granted by the Philosopher's Stone.</li>
+ * </ul>
  */
 public enum LightningColor implements StringRepresentable {
-    ORANGE("orange", 0xFFB040, 0xFF5E00, 0xFF2A00);
+    ORANGE("orange", 0xFFB040, 0xFF5E00, 0xFF2A00),
+    SAVITAR("savitar", 0xFFFFFF, 0xE6EFFF, 0x9FC2FF);
 
     public static final Codec<LightningColor> CODEC = StringRepresentable.fromEnum(LightningColor::values);
 
     private final String name;
-    /** Near-white hot core of each bolt. */
+    /** Hot core of each bolt. */
     public final int core;
     /** Main body colour of each bolt. */
     public final int mid;

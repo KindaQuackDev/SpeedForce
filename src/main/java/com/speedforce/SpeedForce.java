@@ -1,6 +1,7 @@
 package com.speedforce;
 
 import com.mojang.logging.LogUtils;
+import com.speedforce.command.SpeedForceCommand;
 import com.speedforce.config.SpeedForceConfig;
 import com.speedforce.network.ModNetwork;
 import com.speedforce.power.SpeedPowerHandler;
@@ -38,6 +39,7 @@ public final class SpeedForce {
         container.registerConfig(ModConfig.Type.COMMON, SpeedForceConfig.SPEC);
 
         SpeedPowerHandler.registerEvents(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener(SpeedForceCommand::register);
     }
 
     public static ResourceLocation id(String path) {

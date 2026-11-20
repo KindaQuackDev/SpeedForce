@@ -59,12 +59,25 @@ public final class SpeedPowerHandler {
         }
     }
 
-    /** Permanently bond the player to the Speed Force and power them up. Returns false if they already were. */
-    public static boolean grantPowers(ServerPlayer player) {
+    /**
+     * Permanently bond the player to the Speed Force with the given lightning colour (the colour marks how they got
+     * their speed) and power them up. Returns false if they already were a speedster.
+     */
+    public static boolean grantPowers(ServerPlayer player, LightningColor color) {
         SpeedData data = player.getData(ModAttachments.SPEED);
         if (data.speedster()) return false;
-        set(player, data.withSpeedster(true).withActive(true));
+        set(player, data.withSpeedster(true).withActive(true).withColor(color));
         return true;
+    }
+
+    /** Admin/testing: change a speedster's lightning colour. */
+    public static void setColor(ServerPlayer player, LightningColor color) {
+        set(player, player.getData(ModAttachments.SPEED).withColor(color));
+    }
+
+    /** Admin/testing: remove a player's speed powers entirely. */
+    public static void revoke(ServerPlayer player) {
+        set(player, player.getData(ModAttachments.SPEED).withSpeedster(false));
     }
 
     public static void toggle(ServerPlayer player) {

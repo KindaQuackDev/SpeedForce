@@ -1,5 +1,6 @@
 package com.speedforce.item;
 
+import com.speedforce.power.LightningColor;
 import com.speedforce.power.SpeedPowerHandler;
 import com.speedforce.power.SpeedStates;
 import com.speedforce.registry.ModSounds;
@@ -38,7 +39,8 @@ public class PhilosophersStoneItem extends Item {
             }
             return InteractionResultHolder.fail(stack);
         }
-        if (player instanceof ServerPlayer serverPlayer && SpeedPowerHandler.grantPowers(serverPlayer)) {
+        // The stone's power is Savitar's: white lightning with a faint blue tint.
+        if (player instanceof ServerPlayer serverPlayer && SpeedPowerHandler.grantPowers(serverPlayer, LightningColor.SAVITAR)) {
             ServerLevel serverLevel = serverPlayer.serverLevel();
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.STONE_HUM.get(),
                     SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -54,11 +56,6 @@ public class PhilosophersStoneItem extends Item {
             stack.shrink(1);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-    }
-
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return true;
     }
 
     @Override
