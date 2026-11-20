@@ -31,8 +31,6 @@ public final class LightningRenderer {
     private static final Layer[] ELECTRIC_ADD = {new Layer(Layer.GLOW, 3.6f, 0.26f), new Layer(Layer.MID, 1.5f, 0.5f), new Layer(Layer.CORE, 0.45f, 0.6f)};
     private static final Layer[] DARK_ADD = {new Layer(Layer.GLOW, 2.6f, 0.6f)};
     private static final Layer[] DARK_BLEND = {new Layer(Layer.MID, 1.5f, 0.95f), new Layer(Layer.CORE, 0.6f, 1.0f)};
-    private static final Layer[] DEEP_ADD = {new Layer(Layer.GLOW, 3.4f, 0.22f)};
-    private static final Layer[] DEEP_BLEND = {new Layer(Layer.MID, 1.4f, 0.9f), new Layer(Layer.CORE, 0.5f, 1.0f)};
     private static final Layer[] WIND_BLEND = {new Layer(Layer.GLOW, 2.4f, 0.10f), new Layer(Layer.MID, 1.0f, 0.2f)};
     private static final Layer[] NONE = {};
 
@@ -172,7 +170,6 @@ public final class LightningRenderer {
         return switch (color.style) {
             case ELECTRIC -> ELECTRIC_ADD;
             case DARK -> DARK_ADD;
-            case DEEP -> DEEP_ADD;
             case WIND -> NONE;
         };
     }
@@ -181,7 +178,6 @@ public final class LightningRenderer {
         return switch (color.style) {
             case ELECTRIC -> NONE;
             case DARK -> DARK_BLEND;
-            case DEEP -> DEEP_BLEND;
             case WIND -> WIND_BLEND;
         };
     }

@@ -74,7 +74,8 @@ Settings → Java → Java Executable, and tick *Skip Java compatibility checks*
 - `src/main/java/com/speedforce/network`: control (C→S) and state replication (S→C) payloads
 - `src/main/java/com/speedforce/client`: keybinds, `fx/` (lightning, camera, HUD, post effect), `render/`, `sound/`
 - `src/main/java/com/speedforce/mixin`: water running, relaxed "moved too quickly" check for speedsters
-- `tools/gen_sounds.py`, `tools/gen_textures.py`: reproducible generators for the sound effects and stone texture
+- `tools/gen_sounds.py`, `tools/gen_stone.py`, `tools/gen_velocity9.py`: reproducible generators for the sound
+  effects and the 32x32 item textures
 
 **Adding a lightning colour:** append an entry to `power/LightningColor` (core / body / glow RGB). The renderer,
 particles, HUD and screen tint all read from it; `SpeedData.color` is saved and synced per player, and each power
