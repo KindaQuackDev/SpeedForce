@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RLR",
+    "GDG",
+    "RGR"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone_block" },
+    "L": { "item": "minecraft:lightning_rod" },
+    "G": { "item": "minecraft:glowstone_dust" },
+    "D": { "item": "minecraft:diamond" }
+  },
+  "result": {
+    "id": "speedforce:philosophers_stone",
+    "count": 1
+  }
+}

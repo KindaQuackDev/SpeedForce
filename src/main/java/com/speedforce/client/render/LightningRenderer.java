@@ -1,0 +1,113 @@
+package com.speedforce.client.render;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.speedforce.client.fx.LightningBolt;
+import com.speedforce.client.fx.SpeedFxManager;
+import com.speedforce.power.LightningColor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+
+import java.util.List;
+
+/**
+ * Renders every live {@link LightningBolt} as camera-facing ribbons in three additive layers: a wide faint glow,
+ * a saturated body and a thin white-hot core. Adjacent segments share their edge vertices so bolts read as one
+ * continuous channel rather than a chain of sticks.
+ */
+public final class LightningRenderer {
+    private static final float[] LAYER_WIDTH = {3.6f, 1.5f, 0.45f};
+    private static final float[] LAYER_ALPHA = {0.24f, 0.6f, 0.75f};
+
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        List<LightningBolt> bolts = SpeedFxManager.bolts();
+        if (bolts.isEmpty()) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        Vec3 cam = event.getCamera().getPosition();
+        // In 1.21.1 the view rotation lives in the model-view matrix; the stage pose stack is identity, so we feed
+        // camera-relative positions straight through.
+        Matrix4f pose = event.getPoseStack().last().pose();
+
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        VertexConsumer consumer = buffers.getBuffer(SFRenderTypes.LIGHTNING);
+
+        for (LightningBolt bolt : bolts) {
+            float brightness = bolt.brightness(partialTick);
+            if (brightness <= 0.01f) continue;
+            Vec3 origin;
+            if (bolt.attachedTo >= 0) {
+                Entity owner = mc.level.getEntity(bolt.attachedTo);
+                if (owner == null) continue;
+                origin = owner.getPosition(partialTick).subtract(cam);
+            } else {
+                origin = cam.scale(-1);
+            }
+            drawBolt(consumer, pose, bolt, origin, brightness);
+        }
+        buffers.endBatch(SFRenderTypes.LIGHTNING);
+    }
+
+    private static void drawBolt(VertexConsumer consumer, Matrix4f pose, LightningBolt bolt, Vec3 origin, float brightness) {
+        Vec3[] src = bolt.points;
+        int n = src.length;
+        if (n < 2) return;
+
+        // Camera-relative positions, per-point ribbon side vectors and per-point alpha.
+        float[] px = new float[n], py = new float[n], pz = new float[n];
+        float[] sx = new float[n], sy = new float[n], sz = new float[n];
+        float[] fade = new float[n];
+        for (int i = 0; i < n; i++) {
+            px[i] = (float) (src[i].x + origin.x);
+            py[i] = (float) (src[i].y + origin.y);
+            pz[i] = (float) (src[i].z + origin.z);
+        }
+        for (int i = 0; i < n; i++) {
+            int a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+            float tx = px[b] - px[a], ty = py[b] - py[a], tz = pz[b] - pz[a];
+            // side = tangent x viewDir (camera sits at the origin)
+            float cx = ty * pz[i] - tz * py[i];
+            float cy = tz * px[i] - tx * pz[i];
+            float cz = tx * py[i] - ty * px[i];
+            float len = Mth.sqrt(cx * cx + cy * cy + cz * cz);
+            if (len < 1.0E-6f) { cx = 0; cy = 1; cz = 0; len = 1; }
+            // Taper both ends so bolts look like they arc out of and into thin air.
+            float u = i / (float) (n - 1);
+            float taper = 0.3f + 0.7f * Mth.sin((float) Math.PI * Mth.clamp(u * 1.15f, 0f, 1f));
+            float w = bolt.halfWidth * taper / len;
+            sx[i] = cx * w;
+            sy[i] = cy * w;
+            sz[i] = cz * w;
+            // Fade geometry that comes close to the camera (first person: bolts leaving your own body).
+            float dist = Mth.sqrt(px[i] * px[i] + py[i] * py[i] + pz[i] * pz[i]);
+            fade[i] = Mth.clamp((dist - 0.45f) / 1.1f, 0f, 1f);
+        }
+
+        LightningColor color = bolt.color;
+        int[] layerColors = {color.glow, color.mid, color.core};
+        for (int layer = 0; layer < 3; layer++) {
+            int rgb = layerColors[layer];
+            float r = LightningColor.r(rgb), g = LightningColor.g(rgb), b = LightningColor.b(rgb);
+            float wm = LAYER_WIDTH[layer];
+            float baseAlpha = LAYER_ALPHA[layer] * brightness;
+            for (int i = 0; i < n - 1; i++) {
+                int j = i + 1;
+                float a0 = baseAlpha * fade[i], a1 = baseAlpha * fade[j];
+                if (a0 <= 0.002f && a1 <= 0.002f) continue;
+                consumer.addVertex(pose, px[i] - sx[i] * wm, py[i] - sy[i] * wm, pz[i] - sz[i] * wm).setColor(r, g, b, a0);
+                consumer.addVertex(pose, px[i] + sx[i] * wm, py[i] + sy[i] * wm, pz[i] + sz[i] * wm).setColor(r, g, b, a0);
+                consumer.addVertex(pose, px[j] + sx[j] * wm, py[j] + sy[j] * wm, pz[j] + sz[j] * wm).setColor(r, g, b, a1);
+                consumer.addVertex(pose, px[j] - sx[j] * wm, py[j] - sy[j] * wm, pz[j] - sz[j] * wm).setColor(r, g, b, a1);
+            }
+        }
+    }
+
+    private LightningRenderer() {}
+}
