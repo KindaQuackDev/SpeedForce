@@ -152,7 +152,10 @@ public final class SpeedPowerHandler {
             AABB box = entity.getBoundingBox().inflate(player.getBbWidth() * 0.5 + 0.3);
             if (box.clip(a, b).isEmpty() && !box.contains(a) && !box.contains(b)) continue;
             LivingEntity target = (LivingEntity) entity;
+            float healthBefore = target.getHealth();
             if (target.hurt(player.damageSources().playerAttack(player), (float) damage)) {
+                SpeedForce.LOGGER.debug("SpeedForce: supersonic hit {} for {} damage at {} m/s (health {} -> {})",
+                        target.getType().getDescriptionId(), damage, Math.round(motion.raw * 20.0), healthBefore, target.getHealth());
                 Vec3 side = new Vec3(-dir.z, 0, dir.x);
                 double sign = side.dot(target.position().subtract(from)) >= 0 ? 1 : -1;
                 target.push(dir.x * 1.2 + side.x * sign * 0.8, 0.5, dir.z * 1.2 + side.z * sign * 0.8);

@@ -1,6 +1,7 @@
 package com.speedforce.client.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.speedforce.SpeedForce;
 import com.speedforce.client.fx.LightningBolt;
 import com.speedforce.client.fx.SpeedFxManager;
 import com.speedforce.client.fx.SpeedsterFx;
@@ -39,6 +40,8 @@ public final class LightningRenderer {
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer consumer = buffers.getBuffer(SFRenderTypes.LIGHTNING);
+        frameMaxAhead = Double.NEGATIVE_INFINITY;
+        frameClippedBolts = 0;
 
         for (LightningBolt bolt : bolts) {
             float brightness = bolt.brightness(partialTick);
@@ -65,6 +68,31 @@ public final class LightningRenderer {
             drawBolt(consumer, pose, bolt, origin, brightness, clipPos, clipDir);
         }
         buffers.endBatch(SFRenderTypes.LIGHTNING);
+        logTrailCheck();
+    }
+
+    // --- debug measurement: how far ahead of the runner any visible trail lightning is drawn (should be < 0) ---
+    private static double frameMaxAhead;
+    private static int frameClippedBolts;
+    private static double windowMaxAhead = Double.NEGATIVE_INFINITY;
+    private static double windowMaxSpeed;
+    private static long windowStart;
+
+    private static void logTrailCheck() {
+        if (!SpeedForce.LOGGER.isDebugEnabled() || frameClippedBolts == 0) return;
+        SpeedsterFx local = SpeedFxManager.local();
+        windowMaxAhead = Math.max(windowMaxAhead, frameMaxAhead);
+        if (local != null) windowMaxSpeed = Math.max(windowMaxSpeed, local.speed * 20.0);
+        long now = System.currentTimeMillis();
+        if (now - windowStart >= 1000) {
+            if (windowStart != 0 && windowMaxAhead > Double.NEGATIVE_INFINITY) {
+                SpeedForce.LOGGER.debug("SpeedForce: trail check: furthest visible trail lightning {} blocks ahead of runner"
+                        + " (negative = behind), peak speed {} m/s", String.format("%.2f", windowMaxAhead), Math.round(windowMaxSpeed));
+            }
+            windowStart = now;
+            windowMaxAhead = Double.NEGATIVE_INFINITY;
+            windowMaxSpeed = 0;
+        }
     }
 
     private static void drawBolt(VertexConsumer consumer, Matrix4f pose, LightningBolt bolt, Vec3 origin, float brightness,
@@ -106,9 +134,11 @@ public final class LightningRenderer {
                 // behind the runner forwards, fading in over the first half block behind them.
                 double ahead = (src[i].x - clipPos.x) * clipDir.x + (src[i].z - clipPos.z) * clipDir.z;
                 fade[i] *= (float) Mth.clamp((-ahead - 0.05) / 0.5, 0.0, 1.0);
+                if (fade[i] * brightness > 0.01f) frameMaxAhead = Math.max(frameMaxAhead, ahead);
             }
         }
 
+        if (clipPos != null) frameClippedBolts++;
         LightningColor color = bolt.color;
         int[] layerColors = {color.glow, color.mid, color.core};
         for (int layer = 0; layer < 3; layer++) {
