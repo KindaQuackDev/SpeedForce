@@ -3,6 +3,7 @@ package com.speedforce.client.render;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.speedforce.client.fx.LightningBolt;
 import com.speedforce.client.fx.SpeedFxManager;
+import com.speedforce.client.fx.SpeedsterFx;
 import com.speedforce.power.LightningColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,19 +44,31 @@ public final class LightningRenderer {
             float brightness = bolt.brightness(partialTick);
             if (brightness <= 0.01f) continue;
             Vec3 origin;
+            Vec3 clipPos = null;
+            Vec3 clipDir = null;
             if (bolt.attachedTo >= 0) {
                 Entity owner = mc.level.getEntity(bolt.attachedTo);
                 if (owner == null) continue;
                 origin = owner.getPosition(partialTick).subtract(cam);
             } else {
                 origin = cam.scale(-1);
+                // Trail bolts are spawned at the runner's newest tick position, but the runner is drawn at an
+                // interpolated position up to one tick behind that (tens of blocks at Mach speeds). Clip everything
+                // ahead of where the runner is actually drawn so lightning only ever trails behind them.
+                SpeedsterFx fx = bolt.ownerId >= 0 ? SpeedFxManager.get(bolt.ownerId) : null;
+                Entity owner = bolt.ownerId >= 0 ? mc.level.getEntity(bolt.ownerId) : null;
+                if (fx != null && owner != null && fx.moving) {
+                    clipPos = owner.getPosition(partialTick);
+                    clipDir = fx.direction;
+                }
             }
-            drawBolt(consumer, pose, bolt, origin, brightness);
+            drawBolt(consumer, pose, bolt, origin, brightness, clipPos, clipDir);
         }
         buffers.endBatch(SFRenderTypes.LIGHTNING);
     }
 
-    private static void drawBolt(VertexConsumer consumer, Matrix4f pose, LightningBolt bolt, Vec3 origin, float brightness) {
+    private static void drawBolt(VertexConsumer consumer, Matrix4f pose, LightningBolt bolt, Vec3 origin, float brightness,
+                                 Vec3 clipPos, Vec3 clipDir) {
         Vec3[] src = bolt.points;
         int n = src.length;
         if (n < 2) return;
@@ -88,6 +101,12 @@ public final class LightningRenderer {
             // Fade geometry that comes close to the camera (first person: bolts leaving your own body).
             float dist = Mth.sqrt(px[i] * px[i] + py[i] * py[i] + pz[i] * pz[i]);
             fade[i] = Mth.clamp((dist - 0.45f) / 1.1f, 0f, 1f);
+            if (clipPos != null) {
+                // Horizontal distance of this point ahead of the runner: > 0 is in front. Fully hidden from just
+                // behind the runner forwards, fading in over the first half block behind them.
+                double ahead = (src[i].x - clipPos.x) * clipDir.x + (src[i].z - clipPos.z) * clipDir.z;
+                fade[i] *= (float) Mth.clamp((-ahead - 0.05) / 0.5, 0.0, 1.0);
+            }
         }
 
         LightningColor color = bolt.color;

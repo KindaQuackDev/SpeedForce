@@ -1,9 +1,12 @@
 package com.speedforce.item;
 
 import com.speedforce.power.SpeedPowerHandler;
+import com.speedforce.power.SpeedStates;
 import com.speedforce.registry.ModSounds;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -17,8 +20,8 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * Placeholder power source. Keep it anywhere in your inventory to stay connected to the Speed Force; use it
- * (right-click) as an alternative to the toggle keybind.
+ * Placeholder power source. Using it permanently bonds the player to the Speed Force and is consumed in the process.
+ * After that the powers are theirs for good (kept through death), controlled with the keybinds.
  */
 public class PhilosophersStoneItem extends Item {
     public PhilosophersStoneItem(Properties properties) {
@@ -28,12 +31,28 @@ public class PhilosophersStoneItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (player instanceof ServerPlayer serverPlayer) {
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.STONE_HUM.get(),
-                    SoundSource.PLAYERS, 0.6f, 1.0f);
-            SpeedPowerHandler.toggle(serverPlayer);
+        if (SpeedStates.get(player).speedster()) {
+            if (!level.isClientSide()) {
+                player.displayClientMessage(Component.translatable("message.speedforce.already_connected")
+                        .withStyle(ChatFormatting.GOLD), true);
+            }
+            return InteractionResultHolder.fail(stack);
         }
-        player.getCooldowns().addCooldown(this, 10);
+        if (player instanceof ServerPlayer serverPlayer && SpeedPowerHandler.grantPowers(serverPlayer)) {
+            ServerLevel serverLevel = serverPlayer.serverLevel();
+            serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.STONE_HUM.get(),
+                    SoundSource.PLAYERS, 1.0f, 1.0f);
+            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(1.0), player.getZ(),
+                    60, 0.5, 0.6, 0.5, 0.4);
+            serverLevel.sendParticles(ParticleTypes.FLASH, player.getX(), player.getY(0.5), player.getZ(), 1, 0, 0, 0, 0);
+            serverPlayer.displayClientMessage(Component.translatable("message.speedforce.granted",
+                    Component.keybind("key.speedforce.toggle").withStyle(ChatFormatting.YELLOW),
+                    Component.keybind("key.speedforce.speed_up").withStyle(ChatFormatting.YELLOW),
+                    Component.keybind("key.speedforce.speed_down").withStyle(ChatFormatting.YELLOW))
+                    .withStyle(ChatFormatting.GOLD), false);
+            // Consumed on use, creative mode included: the stone's power now lives in the player.
+            stack.shrink(1);
+        }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
@@ -45,10 +64,6 @@ public class PhilosophersStoneItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.speedforce.philosophers_stone.desc").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-        tooltip.add(Component.translatable("item.speedforce.philosophers_stone.toggle",
-                Component.keybind("key.speedforce.toggle").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.speedforce.philosophers_stone.levels",
-                Component.keybind("key.speedforce.speed_up").withStyle(ChatFormatting.YELLOW),
-                Component.keybind("key.speedforce.speed_down").withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.speedforce.philosophers_stone.use").withStyle(ChatFormatting.GRAY));
     }
 }

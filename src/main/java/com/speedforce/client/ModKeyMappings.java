@@ -12,10 +12,14 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Default binds: V toggles super speed, G / B step the speed level up / down (a tight cluster next to WASD, none of
- * which vanilla uses). All rebindable in Controls.
+ * which vanilla uses). Holding G or B keeps stepping, so sweeping across all the levels is quick. All rebindable.
  */
 public final class ModKeyMappings {
     public static final String CATEGORY = "key.categories.speedforce";
+
+    /** Ticks a level key must be held before it starts repeating, and the repeat interval. */
+    private static final int REPEAT_DELAY = 8;
+    private static final int REPEAT_INTERVAL = 2;
 
     public static final KeyMapping TOGGLE = new KeyMapping("key.speedforce.toggle", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
@@ -23,6 +27,9 @@ public final class ModKeyMappings {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
     public static final KeyMapping SPEED_DOWN = new KeyMapping("key.speedforce.speed_down", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+
+    private static int upHeld;
+    private static int downHeld;
 
     static void register(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE);
@@ -36,6 +43,15 @@ public final class ModKeyMappings {
         while (TOGGLE.consumeClick()) send(SpeedPowerHandler.Action.TOGGLE);
         while (SPEED_UP.consumeClick()) send(SpeedPowerHandler.Action.SPEED_UP);
         while (SPEED_DOWN.consumeClick()) send(SpeedPowerHandler.Action.SPEED_DOWN);
+        upHeld = repeat(SPEED_UP, upHeld, SpeedPowerHandler.Action.SPEED_UP);
+        downHeld = repeat(SPEED_DOWN, downHeld, SpeedPowerHandler.Action.SPEED_DOWN);
+    }
+
+    private static int repeat(KeyMapping key, int held, SpeedPowerHandler.Action action) {
+        if (!key.isDown()) return 0;
+        held++;
+        if (held > REPEAT_DELAY && (held - REPEAT_DELAY) % REPEAT_INTERVAL == 0) send(action);
+        return held;
     }
 
     private static void send(SpeedPowerHandler.Action action) {

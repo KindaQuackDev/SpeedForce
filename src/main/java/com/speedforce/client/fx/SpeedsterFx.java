@@ -15,13 +15,16 @@ public final class SpeedsterFx {
     /** Recent foot positions, newest first. */
     public final List<Vec3> trail = new ArrayList<>(TRAIL_LENGTH + 1);
     public Vec3 lastPos;
+    /** Distance moved in the last tick, blocks. */
+    public double lastStep;
     /** Smoothed speed in blocks per tick. */
     public double speed;
+    public boolean moving;
     /** Horizontal unit direction of travel (last meaningful one). */
     public Vec3 direction = new Vec3(0, 0, 1);
     public SpeedData lastState;
-    public boolean boomArmed = true;
-    public int boomCooldown;
+    /** Highest Mach barrier already broken in the current run (0 = none). */
+    public int boomTier;
     public int slowTicks;
     public SpeedLoopSound runLoop;
     public SpeedLoopSound windLoop;

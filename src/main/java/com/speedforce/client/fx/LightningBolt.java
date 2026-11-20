@@ -18,15 +18,18 @@ public final class LightningBolt {
     public final int maxAge;
     /** Entity this bolt is attached to, or -1 for a world-space bolt. */
     public final int attachedTo;
+    /** Speedster that produced this bolt (used to keep trail lightning behind them), or -1. */
+    public final int ownerId;
     public final LightningColor color;
     public final long seed;
     public int age;
 
-    public LightningBolt(Vec3[] points, float halfWidth, int maxAge, int attachedTo, LightningColor color, long seed) {
+    public LightningBolt(Vec3[] points, float halfWidth, int maxAge, int attachedTo, int ownerId, LightningColor color, long seed) {
         this.points = points;
         this.halfWidth = halfWidth;
         this.maxAge = maxAge;
         this.attachedTo = attachedTo;
+        this.ownerId = ownerId;
         this.color = color;
         this.seed = seed;
     }

@@ -66,16 +66,16 @@ public final class SpeedLoopSound extends AbstractTickableSoundInstance {
             z = player.getZ();
         }
 
-        float speed = (float) fx.speed;
+        float speed = SpeedLevels.effectFactor(fx.speed);
         float levelFrac = SpeedLevels.fraction(fx.level());
         float targetVolume;
         float targetPitch;
         if (kind == Kind.WIND) {
-            targetVolume = Mth.clamp((speed - 0.25f) / 3.5f, 0f, 1f) * 0.85f;
-            targetPitch = Mth.clamp(0.7f + speed * 0.12f, 0.6f, 1.6f);
+            targetVolume = Mth.clamp((speed - 0.15f) / 0.6f, 0f, 1f) * 0.85f;
+            targetPitch = 0.7f + speed * 0.8f;
         } else {
-            targetVolume = 0.18f + Mth.clamp(speed / 3.0f, 0f, 1f) * 0.6f;
-            targetPitch = Mth.clamp(0.85f + levelFrac * 0.3f + speed * 0.04f, 0.6f, 1.8f);
+            targetVolume = 0.18f + speed * 0.6f;
+            targetPitch = 0.85f + levelFrac * 0.3f + speed * 0.25f;
         }
         if (fading) targetVolume = 0f;
 

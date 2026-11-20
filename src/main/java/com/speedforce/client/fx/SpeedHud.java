@@ -14,37 +14,40 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/** Screen-space effects: radial speed lines, impact flashes, the level-shift banner and the speedometer. */
+/** Screen-space effects: radial speed lines, impact flashes, level / Mach banners and the speedometer. */
 public final class SpeedHud {
-    private static final int LEVEL_BANNER_TICKS = 40;
+    private static final int BANNER_TICKS = 40;
     private static final int METER_LINGER_TICKS = 60;
 
     private static int bannerTicks;
-    private static int bannerLevel;
-    private static boolean bannerUp;
+    private static Component bannerText = Component.empty();
+    private static boolean bannerBig;
     private static int activateFlash;
     private static int boomFlash;
     private static int meterTicks;
 
     public static void onLevelChanged(int level, boolean up) {
-        bannerTicks = LEVEL_BANNER_TICKS;
-        bannerLevel = level;
-        bannerUp = up;
+        int mach = SpeedLevels.machOf(level);
+        Component speed = Component.translatable("hud.speedforce.mps", Math.round(SpeedLevels.speedMps(level)));
+        bannerText = mach > 0
+                ? Component.translatable("hud.speedforce.banner_mach", SpeedLevels.title(level), speed)
+                : Component.translatable("hud.speedforce.banner", level, speed);
+        bannerBig = mach > 0;
+        bannerTicks = BANNER_TICKS;
         meterTicks = METER_LINGER_TICKS;
     }
 
     public static void onActivated(boolean on) {
         activateFlash = on ? 10 : 0;
         meterTicks = METER_LINGER_TICKS;
-        if (on) {
-            bannerTicks = LEVEL_BANNER_TICKS;
-            bannerLevel = SpeedStates.get(Minecraft.getInstance().player).level();
-            bannerUp = true;
-        }
+        if (on) onLevelChanged(SpeedStates.get(Minecraft.getInstance().player).level(), true);
     }
 
-    public static void onSonicBoom() {
+    public static void onSonicBoom(int mach) {
         boomFlash = 8;
+        bannerText = Component.translatable("speedforce.mach." + mach);
+        bannerBig = true;
+        bannerTicks = BANNER_TICKS;
     }
 
     public static void tick(Minecraft mc) {
@@ -76,7 +79,7 @@ public final class SpeedHud {
             g.fill(0, 0, w, h, argb(a * a * 0.5f, color.core));
         }
 
-        if (!SpeedForceClientConfig.get(SpeedForceClientConfig.SHOW_HUD, true)) return;
+        if (!SpeedForceClientConfig.get(SpeedForceClientConfig.SHOW_HUD, true) || !data.speedster()) return;
         if (bannerTicks > 0) drawBanner(g, mc.font, w, h, pt, color);
         if (meterTicks > 0) drawMeter(g, mc, w, h, pt, data);
     }
@@ -90,13 +93,13 @@ public final class SpeedHud {
         RandomSource random = RandomSource.create(mc.player.tickCount * 341873128712L);
         float cx = w / 2f, cy = h / 2f;
         float maxR = Mth.sqrt(cx * cx + cy * cy);
-        int count = 10 + (int) (40 * k);
+        int count = 10 + (int) (50 * k);
 
         var pose = g.pose();
         for (int i = 0; i < count; i++) {
             float angle = random.nextFloat() * Mth.TWO_PI;
-            float r0 = maxR * (0.45f + random.nextFloat() * 0.35f) * (1.05f - 0.25f * k);
-            float len = maxR * (0.15f + random.nextFloat() * 0.35f) * (0.6f + 0.6f * k);
+            float r0 = maxR * (0.45f + random.nextFloat() * 0.35f) * (1.05f - 0.3f * k);
+            float len = maxR * (0.15f + random.nextFloat() * 0.35f) * (0.6f + 0.7f * k);
             int thickness = random.nextFloat() < 0.25f ? 2 : 1;
             int rgb = random.nextFloat() < 0.35f ? color.mid : 0xFFFFFF;
             float alpha = k * (0.12f + random.nextFloat() * 0.3f);
@@ -111,18 +114,17 @@ public final class SpeedHud {
     }
 
     private static void drawBanner(GuiGraphics g, Font font, int w, int h, float pt, LightningColor color) {
-        float t = (bannerTicks - pt) / LEVEL_BANNER_TICKS;
+        float t = (bannerTicks - pt) / BANNER_TICKS;
         float a = Mth.clamp(t * 3f, 0f, 1f);
         if (a < 0.03f) return;
         float rise = (1f - t) * 6f;
-        Component text = Component.translatable("hud.speedforce.banner", bannerLevel, SpeedLevels.name(bannerLevel));
         var pose = g.pose();
         pose.pushPose();
         pose.translate(w / 2f, h / 2f + 28 - rise, 0);
-        float scale = 1.5f + (bannerUp ? 0.25f : 0f) * Mth.clamp((t - 0.75f) * 4f, 0f, 1f);
+        float scale = bannerBig ? 2.0f + 0.4f * Mth.clamp((t - 0.75f) * 4f, 0f, 1f) : 1.5f;
         pose.scale(scale, scale, 1f);
-        int tw = font.width(text);
-        g.drawString(font, text, -tw / 2, -font.lineHeight / 2, argb(a, color.mid), true);
+        int tw = font.width(bannerText);
+        g.drawString(font, bannerText, -tw / 2, -font.lineHeight / 2, argb(a, bannerBig ? color.core : color.mid), true);
         pose.popPose();
     }
 
@@ -131,8 +133,7 @@ public final class SpeedHud {
         if (a < 0.03f) return;
         LightningColor color = data.color();
         Font font = mc.font;
-        int pipW = 9, pipH = 5, gap = 2;
-        int width = SpeedLevels.MAX_LEVEL * (pipW + gap) - gap;
+        int width = 168;
         int x = w - width - 8;
         int y = h - 44;
 
@@ -140,29 +141,37 @@ public final class SpeedHud {
 
         Component title = Component.translatable("hud.speedforce.title");
         g.drawString(font, title, x, y, argb(a, data.active() ? color.mid : 0x9A9A9A), true);
-        String lv = "LV " + data.level();
-        g.drawString(font, lv, x + width - font.width(lv), y, argb(a, data.active() ? color.core : 0xBBBBBB), true);
+        Component levelText = SpeedLevels.title(data.level());
+        g.drawString(font, levelText, x + width - font.width(levelText), y, argb(a, data.active() ? color.core : 0xBBBBBB), true);
 
-        int pipY = y + 11;
-        float pulse = 0.65f + 0.35f * Mth.sin((mc.player.tickCount + pt) * 0.6f);
-        for (int i = 0; i < SpeedLevels.MAX_LEVEL; i++) {
-            int px = x + i * (pipW + gap);
-            boolean filled = i < data.level();
-            int rgb;
-            float pa;
-            if (!filled) { rgb = 0x3A3A3A; pa = a * 0.8f; }
-            else if (!data.active()) { rgb = 0x8A6A4A; pa = a; }
-            else if (i == data.level() - 1) { rgb = color.core; pa = a * pulse; }
-            else { rgb = color.mid; pa = a; }
-            g.fill(px, pipY, px + pipW, pipY + pipH, argb(pa, rgb));
+        // Level bar: filled up to the selected level, with tick marks at Mach 1, 2 and 3.
+        int barY = y + 11, barH = 5;
+        int maxLevel = SpeedLevels.MAX_LEVEL;
+        int filled = Math.round(width * data.level() / (float) maxLevel);
+        float pulse = 0.75f + 0.25f * Mth.sin((mc.player.tickCount + pt) * 0.6f);
+        g.fill(x, barY, x + width, barY + barH, argb(a * 0.8f, 0x3A3A3A));
+        g.fill(x, barY, x + filled, barY + barH, argb(a * (data.active() ? pulse : 0.8f), data.active() ? color.mid : 0x8A6A4A));
+        int cap = SpeedLevels.maxLevel();
+        if (cap < maxLevel) {
+            int capX = x + Math.round(width * cap / (float) maxLevel);
+            g.fill(capX, barY, x + width, barY + barH, argb(a * 0.6f, 0x200000));
+        }
+        for (int machLevel : new int[]{SpeedLevels.MACH_1_LEVEL, SpeedLevels.MACH_2_LEVEL, SpeedLevels.MACH_3_LEVEL}) {
+            int tx = x + Math.round(width * machLevel / (float) maxLevel) - 1;
+            g.fill(tx, barY - 1, tx + 1, barY + barH + 1, argb(a, 0xFFFFFF));
         }
 
+        // Selected top speed on the left, live speed (with Mach number once supersonic) on the right.
         SpeedsterFx fx = SpeedFxManager.local();
-        double kmh = fx == null ? 0 : fx.speed * 20.0 * 3.6;
-        Component name = data.active() ? SpeedLevels.name(data.level()) : Component.translatable("hud.speedforce.offline");
-        g.drawString(font, name, x, y + 21, argb(a, 0xE0E0E0), true);
-        String speedText = String.format("%d km/h", Math.round(kmh));
-        g.drawString(font, speedText, x + width - font.width(speedText), y + 21, argb(a, 0xFFFFFF), true);
+        double mps = fx == null ? 0 : fx.speed * 20.0;
+        Component target = data.active()
+                ? Component.translatable("hud.speedforce.target", Math.round(SpeedLevels.speedMps(data.level())))
+                : Component.translatable("hud.speedforce.offline");
+        g.drawString(font, target, x, y + 21, argb(a, 0xE0E0E0), true);
+        String live = mps >= SpeedLevels.MACH_MPS
+                ? String.format("M%.1f  %d m/s", mps / SpeedLevels.MACH_MPS, Math.round(mps))
+                : String.format("%d m/s", Math.round(mps));
+        g.drawString(font, live, x + width - font.width(live), y + 21, argb(a, 0xFFFFFF), true);
     }
 
     private static int argb(float alpha, int rgb) {

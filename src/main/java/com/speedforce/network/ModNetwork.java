@@ -26,7 +26,7 @@ public final class ModNetwork {
 
     /** Client side, but touches only the side-neutral cache so this class stays safe to load on servers. */
     private static void handleState(SpeedStatePayload payload, IPayloadContext context) {
-        SpeedStates.putClient(payload.entityId(), new SpeedData(payload.active(), payload.level(), payload.color()));
+        SpeedStates.putClient(payload.entityId(), payload.toData());
     }
 
     private ModNetwork() {}

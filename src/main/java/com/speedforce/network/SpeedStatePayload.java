@@ -10,7 +10,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 
 /** Server → clients: a speedster's replicated state (sent to the player and everyone tracking them). */
-public record SpeedStatePayload(int entityId, boolean active, int level, LightningColor color) implements CustomPacketPayload {
+public record SpeedStatePayload(int entityId, boolean speedster, boolean active, int level, LightningColor color)
+        implements CustomPacketPayload {
     public static final Type<SpeedStatePayload> TYPE = new Type<>(SpeedForce.id("state"));
 
     private static final StreamCodec<ByteBuf, LightningColor> COLOR_CODEC =
@@ -18,13 +19,18 @@ public record SpeedStatePayload(int entityId, boolean active, int level, Lightni
 
     public static final StreamCodec<ByteBuf, SpeedStatePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, SpeedStatePayload::entityId,
+            ByteBufCodecs.BOOL, SpeedStatePayload::speedster,
             ByteBufCodecs.BOOL, SpeedStatePayload::active,
             ByteBufCodecs.VAR_INT, SpeedStatePayload::level,
             COLOR_CODEC, SpeedStatePayload::color,
             SpeedStatePayload::new);
 
     public static SpeedStatePayload of(Entity entity, SpeedData data) {
-        return new SpeedStatePayload(entity.getId(), data.active(), data.level(), data.color());
+        return new SpeedStatePayload(entity.getId(), data.speedster(), data.active(), data.level(), data.color());
+    }
+
+    public SpeedData toData() {
+        return new SpeedData(speedster, active, level, color);
     }
 
     @Override

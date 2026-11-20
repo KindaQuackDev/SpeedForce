@@ -1,20 +1,22 @@
 # SpeedForce
 
-Speedster powers for Minecraft (NeoForge 1.21.1). Carry the **Philosopher's Stone** to tap into the Speed Force:
-quantized super speed, orange lightning that crackles off you and streams along your wake, and cinematic camera,
-screen and sound effects.
+Speedster powers for Minecraft (NeoForge 1.21.1). Use a **Philosopher's Stone** to bond with the Speed Force for
+good: super speed up to Mach 3, orange lightning that crackles off you and streams along your wake, and cinematic
+camera, screen and sound effects.
 
 ## Playing
 
 | Key (default) | Action |
 |---|---|
-| **V** | Toggle super speed (or right-click the stone) |
-| **G** | Speed level up |
-| **B** | Speed level down |
+| **V** | Toggle super speed |
+| **G** | Speed level up (hold to sweep) |
+| **B** | Speed level down (hold to sweep) |
 
-All keys are rebindable under *Controls → SpeedForce*. The stone must be somewhere in your inventory.
+All keys are rebindable under *Controls → SpeedForce*.
 
-**Getting the stone:** creative tab *SpeedForce*, `/give @s speedforce:philosophers_stone`, or craft it:
+**Getting powers:** use (right-click) a **Philosopher's Stone**. It is consumed and bonds you to the Speed Force
+permanently: the powers survive death and need no item afterwards. Get the stone from the *SpeedForce* creative tab,
+`/give @s speedforce:philosophers_stone`, or craft it:
 
 ```
 [redstone block] [lightning rod] [redstone block]
@@ -22,18 +24,21 @@ All keys are rebindable under *Controls → SpeedForce*. The stone must be somew
 [redstone block] [glowstone dust] [redstone block]
 ```
 
-**Speed levels** (multiplier on movement speed; sprinting ≈ 5.6 m/s): Jog 1.5×, Run 2×, Sprint 3×, Blur 4.5×, Streak 6.5×,
-Flash Step 9×, Supersonic 12×, Hypersonic 16×, Lightning 21×, Speed Force 27× (~540 km/h). Tunable in
-`config/speedforce-common.toml`.
+**Speed levels:** 44 fine-grained levels from 8 m/s up to **Mach 3** (1029 m/s): ~14% steps up to **Mach 1**
+(level 30, 343 m/s), then **Mach 2** (level 38) and **Mach 3** (level 44). Only the Mach levels have titles. Servers
+can cap the top level in `config/speedforce-common.toml`.
 
-While powered: step up full blocks, take reduced fall damage, attack faster, and sprint across water from level 3.
-Super speed burns a little extra hunger.
+While powered: step up full blocks, take reduced fall damage and attack faster. At **200 m/s or more** you run across
+water. At **supersonic speed** (Mach 1+), hostile mobs you run through take **50 damage** and are flung aside. Each
+Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
+
+At the highest levels you will outrun chunk loading; the world ahead catches up when you slow down.
 
 ### Effects
 - Orange lightning trail and body arcs (three-layer additive ribbons, drawn for every speedster you can see)
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns
-- Sonic boom (shock ring, flash and camera punch) when you break ~60 m/s
+- Sonic booms (shock ring, flash, camera punch and a MACH banner) at Mach 1, 2 and 3
 - Ground debris, water spray, embers and sparks
 - Speedometer HUD, level-shift banner, and speed-modulated energy/wind loops plus power-up, power-down, gear-shift and
   crackle sounds
