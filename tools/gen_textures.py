@@ -5,6 +5,7 @@ Run from the repo root:  python tools/gen_textures.py [preview_path]
 Generates:
   src/main/resources/assets/speedforce/textures/item/philosophers_stone.png
   src/main/resources/assets/speedforce/textures/item/philosophers_stone.png.mcmeta
+  src/main/resources/assets/speedforce/textures/item/velocity_9.png  (static)
 
 Every pixel is placed by hand from a character map + palette (no shape
 drawing, no anti-aliasing). All animation frames share the identical
@@ -12,7 +13,8 @@ silhouette; only a few "live" palette slots (heart, halo, fissures) and a
 drifting mote of light change from frame to frame.
 
 If a preview path is given, a 4x upscaled frame 0 plus a contact sheet of
-all frames (8x, on light and dark backgrounds) is written there.
+all frames (8x, on light and dark backgrounds) is written there, followed by
+the static items (1x/4x/8x on slot, inventory and hotbar greys).
 """
 from __future__ import annotations
 
@@ -192,6 +194,99 @@ def build_stone() -> list[Image.Image]:
     return frames
 
 
+# --------------------------------------------------------------------------
+# Velocity 9: a syringe of glowing electric-blue serum, lying on the classic
+# item diagonal (needle tip bottom-left, plunger top-right). Light falls from
+# the upper left, so the upper-left wall of the barrel carries the glass
+# highlight and the serum darkens towards the lower-right wall.
+#
+# Read along the diagonal, bottom-left to top-right: needle, metal hub, glass
+# barrel (navy outline, pale glass wall with graduation ticks, four-step blue
+# serum), dark rubber stopper, finger flange, plunger rod, thumb pad.
+# Thin metal parts have no separate outline: their dark grey edge pixels
+# carry the silhouette on light slots, their light pixels on dark hotbars.
+# --------------------------------------------------------------------------
+SYRINGE_PALETTE = {
+    ".": (0, 0, 0, 0),           # transparent
+    "O": (20, 24, 48, 255),      # barrel outline, deep navy
+    "W": (226, 232, 240, 255),   # metal highlight
+    "L": (184, 192, 204, 255),   # light steel
+    "M": (128, 136, 150, 255),   # mid steel
+    "D": (66, 72, 88, 255),      # dark steel (edge of thin metal parts)
+    "s": (70, 74, 92, 255),      # rubber stopper
+    "w": (245, 251, 255, 255),   # glass glint
+    "g": (190, 224, 248, 255),   # pale glass wall
+    "t": (120, 160, 206, 255),   # graduation tick on the glass wall
+    "5": (168, 218, 255, 255),   # serum sheen
+    "4": (111, 184, 255, 255),   # serum, bright (#6FB8FF)
+    "3": (52, 130, 246, 255),    # serum, electric blue
+    "2": (28, 86, 206, 255),     # serum, mid
+    "1": (11, 46, 138, 255),     # serum, deep (#0B2E8A)
+}
+
+SYRINGE_MAP = [
+    "................",  # 0
+    "...........WD...",  # 1   thumb pad
+    "........WM..LD..",  # 2   flange | pad
+    ".........LDMDLD.",  # 3   flange, rod, pad
+    "........OsLD....",  # 4   barrel top, stopper
+    ".......Ow4sLD...",  # 5   glint
+    "......Ot432sLD..",  # 6   tick
+    ".....Og5321O.D..",  # 7   sheen; flange tip
+    "....Ot4321O.....",  # 8   tick
+    "...Og4321O......",  # 9
+    "...WO321O.......",  # 10  hub | barrel bottom
+    "...LMO1O........",  # 11
+    "..LD..O.........",  # 12  needle | barrel bottom tip
+    "..D.............",  # 13
+    ".M..............",  # 14  needle tip
+    "................",  # 15
+]
+
+SYRINGE_GLASS = set("wgt54321")   # must be fully enclosed by the outline / stopper
+SYRINGE_NEEDLE_TIP = (1, 14)
+SYRINGE_THUMB = (14, 3)
+
+
+def check_syringe(rows: list[str], palette: dict) -> None:
+    assert len(rows) == SIZE, f"map has {len(rows)} rows"
+    for y, row in enumerate(rows):
+        assert len(row) == SIZE, f"row {y} has {len(row)} chars: {row!r}"
+        for ch in row:
+            assert ch in palette, f"unknown char {ch!r} in row {y}"
+    solid = {(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch != "."}
+    xs = [x for x, _ in solid]
+    ys = [y for _, y in solid]
+    assert min(xs) >= 1 and max(xs) <= SIZE - 2 and min(ys) >= 1 and max(ys) <= SIZE - 2, "no margin"
+    for span in (max(xs) - min(xs) + 1, max(ys) - min(ys) + 1):
+        assert 13 <= span <= 14, f"silhouette span {span}"
+    # one piece (8-connected, so the diagonal needle counts as joined)
+    seen, todo = set(), [next(iter(solid))]
+    while todo:
+        p = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        todo += [(p[0] + dx, p[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (p[0] + dx, p[1] + dy) in solid]
+    assert seen == solid, "syringe is not one connected piece"
+    # glass and serum never touch transparency: the barrel is sealed
+    for x, y in solid:
+        if rows[y][x] in SYRINGE_GLASS:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                assert (x + dx, y + dy) in solid, f"glass/serum at ({x},{y}) leaks to the edge"
+    # orientation: needle tip is the bottom-left extreme, thumb pad the top-right
+    assert SYRINGE_NEEDLE_TIP in solid and SYRINGE_NEEDLE_TIP[1] == max(ys) and SYRINGE_NEEDLE_TIP[0] == min(xs)
+    assert SYRINGE_THUMB in solid and SYRINGE_THUMB[0] == max(xs)
+    # all four serum blues are present
+    used = set("".join(rows))
+    assert set("1234") <= used, "serum must use all four blues"
+
+
+def build_syringe() -> Image.Image:
+    check_syringe(SYRINGE_MAP, SYRINGE_PALETTE)
+    return render_frame(SYRINGE_MAP, SYRINGE_PALETTE, {}, 0)
+
+
 def strip(frames: list[Image.Image]) -> Image.Image:
     out = Image.new("RGBA", (SIZE, SIZE * len(frames)), (0, 0, 0, 0))
     for i, f in enumerate(frames):
@@ -199,15 +294,23 @@ def strip(frames: list[Image.Image]) -> Image.Image:
     return out
 
 
-def preview(frames: list[Image.Image], path: str) -> None:
-    """Frame 0 at 4x, then every frame at 8x on light and dark backgrounds."""
+PREVIEW_BGS = [(139, 139, 139, 255), (198, 198, 198, 255), (32, 32, 40, 255)]  # slot, inventory, hotbar
+
+
+def preview(frames: list[Image.Image], path: str, items: list[Image.Image] = ()) -> None:
+    """Frame 0 at 4x, then every frame at 8x on light and dark backgrounds.
+
+    Each extra static item gets a row below: 1x, 4x and 8x on the slot grey,
+    the light inventory grey and the dark hotbar.
+    """
     big0 = frames[0].resize((SIZE * 4, SIZE * 4), Image.NEAREST)
     s = 8
     cell = SIZE * s
     pad = 8
     n = len(frames)
-    w = max(pad + 64 + pad, pad + n * (cell + pad))
-    h = pad + 64 + pad + 2 * (cell + pad)
+    item_w = SIZE + pad + 64 + pad + cell + pad
+    w = max(pad + 64 + pad, pad + n * (cell + pad), pad + len(PREVIEW_BGS) * item_w)
+    h = pad + 64 + pad + 2 * (cell + pad) + len(items) * (cell + pad)
     sheet = Image.new("RGBA", (w, h), (60, 60, 60, 255))
     sheet.paste(Image.new("RGBA", (64, 64), (139, 139, 139, 255)), (pad, pad))
     sheet.alpha_composite(big0, (pad, pad))
@@ -217,6 +320,14 @@ def preview(frames: list[Image.Image], path: str) -> None:
             x = pad + i * (cell + pad)
             sheet.paste(Image.new("RGBA", (cell, cell), bg), (x, y))
             sheet.alpha_composite(f.resize((cell, cell), Image.NEAREST), (x, y))
+    for row, item in enumerate(items):
+        y = pad + 64 + pad + (2 + row) * (cell + pad)
+        for i, bg in enumerate(PREVIEW_BGS):
+            x = pad + i * item_w
+            for scale, dx in ((1, 0), (4, SIZE + pad), (8, SIZE + pad + 64 + pad)):
+                size = SIZE * scale
+                sheet.paste(Image.new("RGBA", (size, size), bg), (x + dx, y))
+                sheet.alpha_composite(item.resize((size, size), Image.NEAREST), (x + dx, y))
     sheet.save(path)
 
 
@@ -229,8 +340,12 @@ def main() -> None:
         json.dump({"animation": {"frametime": 3, "interpolate": False}}, fh, indent=2)
         fh.write("\n")
     print(f"wrote {png} ({len(frames)} frames)")
+    syringe = build_syringe()
+    syringe_png = os.path.join(ITEM_DIR, "velocity_9.png")
+    syringe.save(syringe_png)
+    print(f"wrote {syringe_png}")
     if len(sys.argv) > 1:
-        preview(frames, sys.argv[1])
+        preview(frames, sys.argv[1], [syringe])
         print(f"wrote preview {sys.argv[1]}")
 
 

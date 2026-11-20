@@ -14,15 +14,15 @@ screen and sound effects. The stone's power is Savitar's: white lightning with a
 
 All keys are rebindable under *Controls → SpeedForce*.
 
-**Getting powers:** use (right-click) a **Philosopher's Stone**. It is consumed and bonds you to the Speed Force
-permanently: the powers survive death and need no item afterwards. Get the stone from the *SpeedForce* creative tab,
-`/give @s speedforce:philosophers_stone`, or craft it:
+**Getting powers** (permanent, kept through death). Each origin gives its own lightning colour:
+- **Philosopher's Stone** (white / Savitar lightning): use (right-click) it; it is consumed. Creative tab,
+  `/give @s speedforce:philosophers_stone`, or craft it (temporary recipe, unlocked by picking up a dragon egg):
+  a **dragon egg in the centre**, surrounded in any order by a netherite ingot, diamond, emerald, amethyst shard, echo
+  shard, nether star, prismarine crystals and a heart of the sea.
+- **Struck by lightning** (yellow lightning): get hit by lightning while you have **at least 3 potion effects** active.
 
-```
-[redstone block] [lightning rod] [redstone block]
-[glowstone dust] [   diamond   ] [glowstone dust]
-[redstone block] [glowstone dust] [redstone block]
-```
+**Velocity 9:** a blue serum syringe. Injecting it costs a quarter of your max health; if you already have the Speed
+Force, your lightning turns blue.
 
 **Speed levels:** 44 fine-grained levels from 8 m/s up to **Mach 3** (1029 m/s): ~14% steps up to **Mach 1**
 (level 30, 343 m/s), then **Mach 2** (level 38) and **Mach 3** (level 44). Only the Mach levels have titles. Servers
@@ -33,13 +33,14 @@ water. Each Mach barrier you break sets off a sonic boom. Super speed burns extr
 
 At the highest levels you will outrun chunk loading; the world ahead catches up when you slow down.
 
-**Operator commands:** `/speedforce color <colour> [players]` changes lightning colour (`savitar`, `orange`, `yellow`,
-`red`, `white`, `black`, `purple`, `blue`, or `wind` for no lightning at all);
+**Operator commands:** `/speedforce color <colour> [players]` changes lightning colour (`white`, `orange`, `yellow`,
+`red`, `pure_white`, `black`, `purple`, `blue`, or `wind` for no lightning at all);
 `/speedforce revoke [players]` removes powers (handy for re-testing the stone).
 
 ### Effects
-- Lightning trail and body arcs, drawn for every speedster you can see. Each speedster has a signature: Savitar white
-  (from the Philosopher's Stone), orange, yellow, red, pure white, purple, blue, black (dark bolts with a white
+- Lightning trail and body arcs, drawn for every speedster you can see. Each speedster has a signature: white with a
+  faint blue tint (Savitar, from the Philosopher's Stone), yellow (lightning strike), blue (Velocity 9), orange,
+  red, pure white, purple, black (dark bolts with a white
   outline), or wind (no lightning, just air streaks and dust)
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns
@@ -77,4 +78,4 @@ Settings → Java → Java Executable, and tick *Skip Java compatibility checks*
 
 **Adding a lightning colour:** append an entry to `power/LightningColor` (core / body / glow RGB). The renderer,
 particles, HUD and screen tint all read from it; `SpeedData.color` is saved and synced per player, and each power
-source grants its own colour (the stone grants `SAVITAR`).
+source grants its own colour (stone → `WHITE`, lightning strike → `YELLOW`, Velocity 9 → `BLUE`).

@@ -35,7 +35,6 @@
   "hud.speedforce.level": "Level %s · %s",
   "hud.speedforce.level_mach": "%s · %s",
   "speedforce.color.orange": "Orange",
-  "speedforce.color.savitar": "Savitar (white)",
   "commands.speedforce.color.unknown": "Unknown lightning colour: %s",
   "commands.speedforce.color.success": "Set lightning colour to %s for %s player(s)",
   "commands.speedforce.revoke.success": "Removed speed powers from %s player(s)",
@@ -79,9 +78,16 @@
   "speedforce.configuration.camera.button": "Edit...",
   "speedforce.color.yellow": "Yellow",
   "speedforce.color.red": "Red",
-  "speedforce.color.white": "White",
+  "speedforce.color.white": "White (Savitar)",
   "speedforce.color.black": "Black",
   "speedforce.color.purple": "Purple",
   "speedforce.color.blue": "Blue",
-  "speedforce.color.wind": "Wind (no lightning)"
+  "speedforce.color.wind": "Wind (no lightning)",
+  "speedforce.color.pure_white": "Pure White",
+  "item.speedforce.velocity_9": "Velocity 9",
+  "item.speedforce.velocity_9.desc": "Liquid speed. Hard on the body.",
+  "item.speedforce.velocity_9.use": "Inject: turns a speedster's lightning blue. Costs a quarter of your max health.",
+  "message.speedforce.velocity9.blue": "Velocity 9 burns through your veins. Your lightning turns blue.",
+  "message.speedforce.velocity9.nothing": "The serum burns, but without the Speed Force it does nothing.",
+  "message.speedforce.granted_lightning": "The lightning and the chemicals in your blood ignite the Speed Force. %s toggles super speed, %s / %s shift your speed (hold to sweep)."
 }

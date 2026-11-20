@@ -4,10 +4,12 @@ import com.mojang.logging.LogUtils;
 import com.speedforce.command.SpeedForceCommand;
 import com.speedforce.config.SpeedForceConfig;
 import com.speedforce.network.ModNetwork;
+import com.speedforce.power.SpeedOrigins;
 import com.speedforce.power.SpeedPowerHandler;
 import com.speedforce.registry.ModAttachments;
 import com.speedforce.registry.ModCreativeTabs;
 import com.speedforce.registry.ModItems;
+import com.speedforce.registry.ModRecipes;
 import com.speedforce.registry.ModSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -34,11 +36,13 @@ public final class SpeedForce {
         ModSounds.SOUNDS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
 
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.COMMON, SpeedForceConfig.SPEC);
 
         SpeedPowerHandler.registerEvents(NeoForge.EVENT_BUS);
+        SpeedOrigins.registerEvents(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(SpeedForceCommand::register);
     }
 

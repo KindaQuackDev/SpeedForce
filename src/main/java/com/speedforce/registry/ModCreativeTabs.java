@@ -14,7 +14,10 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.speedforce"))
             .icon(() -> new ItemStack(ModItems.PHILOSOPHERS_STONE.get()))
-            .displayItems((params, output) -> output.accept(ModItems.PHILOSOPHERS_STONE.get()))
+            .displayItems((params, output) -> {
+                output.accept(ModItems.PHILOSOPHERS_STONE.get());
+                output.accept(ModItems.VELOCITY_9.get());
+            })
             .build());
 
     private ModCreativeTabs() {}

@@ -1,17 +1,35 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "speedforce:surrounded",
   "category": "misc",
-  "pattern": [
-    "RLR",
-    "GDG",
-    "RGR"
-  ],
-  "key": {
-    "R": { "item": "minecraft:redstone_block" },
-    "L": { "item": "minecraft:lightning_rod" },
-    "G": { "item": "minecraft:glowstone_dust" },
-    "D": { "item": "minecraft:diamond" }
+  "center": {
+    "item": "minecraft:dragon_egg"
   },
+  "surrounding": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:echo_shard"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "item": "minecraft:heart_of_the_sea"
+    }
+  ],
   "result": {
     "id": "speedforce:philosophers_stone",
     "count": 1
