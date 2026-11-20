@@ -4,6 +4,7 @@
   "package": "com.speedforce.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "LiquidBlockMixin",
     "LivingEntityMixin",
     "ServerGamePacketListenerImplMixin"
   ],

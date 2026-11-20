@@ -8,7 +8,7 @@ import net.minecraft.util.StringRepresentable;
  * plus a lang key: the renderer, particles, HUD and post-processing tint all read from this enum.
  */
 public enum LightningColor implements StringRepresentable {
-    ORANGE("orange", 0xFFE0B0, 0xFF7A12, 0xFF3C00);
+    ORANGE("orange", 0xFFB040, 0xFF5E00, 0xFF2A00);
 
     public static final Codec<LightningColor> CODEC = StringRepresentable.fromEnum(LightningColor::values);
 

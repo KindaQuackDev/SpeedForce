@@ -38,6 +38,9 @@ public final class SpeedFxManager {
     /** Blocks/tick (~60 m/s) at which the "sound barrier" boom fires; re-arms below {@link #BOOM_REARM}. */
     private static final double BOOM_SPEED = 3.0;
     private static final double BOOM_REARM = 1.2;
+    /** Must stay below {@link #BOOM_REARM} this long before another boom can fire. */
+    private static final int BOOM_REARM_TICKS = 20;
+    private static final int BOOM_COOLDOWN_TICKS = 100;
     private static final int MAX_BOLTS = 600;
 
     private static final Int2ObjectMap<SpeedsterFx> SPEEDSTERS = new Int2ObjectOpenHashMap<>();
@@ -105,7 +108,10 @@ public final class SpeedFxManager {
         if (fx.lastPos != null) {
             Vec3 delta = pos.subtract(fx.lastPos);
             raw = delta.length();
-            if (raw > 40) { // teleport / respawn: don't draw a bolt across the map
+            // Anything well beyond the fastest legitimate sprint-jump at this level is a teleport/respawn: don't draw
+            // a bolt across the map or count it as breaking the sound barrier.
+            double maxLegit = 0.3 * SpeedLevels.multiplier(Math.max(1, data.level())) * 1.8 + 1.5;
+            if (raw > maxLegit) {
                 fx.trail.clear();
                 raw = 0;
             } else {
@@ -171,10 +177,15 @@ public final class SpeedFxManager {
         }
 
         // --- the sound barrier
+        // Re-arming needs a sustained slowdown plus a cooldown: at top speed you outrun chunk loading and the client
+        // briefly freezes you at chunk borders, which must not count as "breaking the barrier" again.
+        if (fx.boomCooldown > 0) fx.boomCooldown--;
+        fx.slowTicks = fx.speed < BOOM_REARM ? fx.slowTicks + 1 : 0;
         if (fx.boomArmed && fx.speed > BOOM_SPEED) {
             fx.boomArmed = false;
+            fx.boomCooldown = BOOM_COOLDOWN_TICKS;
             sonicBoom(level, player, fx, isLocal);
-        } else if (!fx.boomArmed && fx.speed < BOOM_REARM) {
+        } else if (!fx.boomArmed && fx.boomCooldown == 0 && fx.slowTicks >= BOOM_REARM_TICKS) {
             fx.boomArmed = true;
         }
     }

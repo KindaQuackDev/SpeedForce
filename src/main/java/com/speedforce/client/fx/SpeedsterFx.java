@@ -21,6 +21,8 @@ public final class SpeedsterFx {
     public Vec3 direction = new Vec3(0, 0, 1);
     public SpeedData lastState;
     public boolean boomArmed = true;
+    public int boomCooldown;
+    public int slowTicks;
     public SpeedLoopSound runLoop;
     public SpeedLoopSound windLoop;
     public int idleTicks;

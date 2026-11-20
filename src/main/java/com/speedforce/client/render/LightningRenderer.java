@@ -21,7 +21,7 @@ import java.util.List;
  */
 public final class LightningRenderer {
     private static final float[] LAYER_WIDTH = {3.6f, 1.5f, 0.45f};
-    private static final float[] LAYER_ALPHA = {0.24f, 0.6f, 0.75f};
+    private static final float[] LAYER_ALPHA = {0.26f, 0.5f, 0.6f};
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
