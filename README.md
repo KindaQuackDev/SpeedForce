@@ -29,17 +29,18 @@ permanently: the powers survive death and need no item afterwards. Get the stone
 can cap the top level in `config/speedforce-common.toml`.
 
 While powered: step up full blocks, take reduced fall damage and attack faster. At **200 m/s or more** you run across
-water. At **supersonic speed** (Mach 1+), hostile mobs you run through take **50 damage** and are flung aside. Each
-Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
+water. Each Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
 
 At the highest levels you will outrun chunk loading; the world ahead catches up when you slow down.
 
-**Operator commands:** `/speedforce color <savitar|orange> [players]` changes lightning colour;
+**Operator commands:** `/speedforce color <colour> [players]` changes lightning colour (`savitar`, `orange`, `yellow`,
+`red`, `white`, `black`, `purple`, `blue`, or `wind` for no lightning at all);
 `/speedforce revoke [players]` removes powers (handy for re-testing the stone).
 
 ### Effects
-- Lightning trail and body arcs (three-layer additive ribbons, drawn for every speedster you can see). Colours:
-  Savitar white (from the Philosopher's Stone) and CW orange (reserved for a future power source)
+- Lightning trail and body arcs, drawn for every speedster you can see. Each speedster has a signature: Savitar white
+  (from the Philosopher's Stone), orange, yellow, red, pure white, purple, blue, black (dark bolts with a white
+  outline), or wind (no lightning, just air streaks and dust)
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns
 - Sonic booms (shock ring, flash and camera punch) at Mach 1, 2 and 3

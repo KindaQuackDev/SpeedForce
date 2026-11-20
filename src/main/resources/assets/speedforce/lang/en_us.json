@@ -55,10 +55,6 @@
   "speedforce.configuration.hungerAtTop.tooltip": "Food exhaustion per tick while sprinting at the top speed level. Scales down at lower levels. 0 disables.",
   "speedforce.configuration.waterRunningMinSpeed": "Water Running Speed (m/s)",
   "speedforce.configuration.waterRunningMinSpeed.tooltip": "How fast you must actually be running to cross water. 0 disables water running.",
-  "speedforce.configuration.collisionDamage": "Collision Damage",
-  "speedforce.configuration.collisionDamage.tooltip": "Damage dealt to hostile mobs you run through at or above the collision speed. 0 disables.",
-  "speedforce.configuration.collisionMinSpeed": "Collision Speed (m/s)",
-  "speedforce.configuration.collisionMinSpeed.tooltip": "How fast you must be running to damage mobs you pass through. 343 m/s is Mach 1.",
   "speedforce.configuration.relaxMovementCheck": "Allow Fast Movement on Servers",
   "speedforce.configuration.relaxMovementCheck.tooltip": "Stops dedicated servers from rubber-banding speedsters with 'moved too quickly'.",
   "speedforce.configuration.lightningDensity": "Lightning Density",
@@ -80,5 +76,12 @@
   "speedforce.configuration.speed.button": "Edit...",
   "speedforce.configuration.abilities.button": "Edit...",
   "speedforce.configuration.visuals.button": "Edit...",
-  "speedforce.configuration.camera.button": "Edit..."
+  "speedforce.configuration.camera.button": "Edit...",
+  "speedforce.color.yellow": "Yellow",
+  "speedforce.color.red": "Red",
+  "speedforce.color.white": "White",
+  "speedforce.color.black": "Black",
+  "speedforce.color.purple": "Purple",
+  "speedforce.color.blue": "Blue",
+  "speedforce.color.wind": "Wind (no lightning)"
 }

@@ -22,8 +22,23 @@ import java.util.List;
  * continuous channel rather than a chain of sticks.
  */
 public final class LightningRenderer {
-    private static final float[] LAYER_WIDTH = {3.6f, 1.5f, 0.45f};
-    private static final float[] LAYER_ALPHA = {0.26f, 0.5f, 0.6f};
+    /** One ribbon layer: colour source, width multiplier and alpha. */
+    private record Layer(int which, float width, float alpha) {
+        static final int GLOW = 0, MID = 1, CORE = 2;
+    }
+
+    // Additive layers (light) and normally-blended layers (dark / wind) for each style.
+    private static final Layer[] ELECTRIC_ADD = {new Layer(Layer.GLOW, 3.6f, 0.26f), new Layer(Layer.MID, 1.5f, 0.5f), new Layer(Layer.CORE, 0.45f, 0.6f)};
+    private static final Layer[] DARK_ADD = {new Layer(Layer.GLOW, 2.6f, 0.6f)};
+    private static final Layer[] DARK_BLEND = {new Layer(Layer.MID, 1.5f, 0.95f), new Layer(Layer.CORE, 0.6f, 1.0f)};
+    private static final Layer[] WIND_BLEND = {new Layer(Layer.GLOW, 2.4f, 0.10f), new Layer(Layer.MID, 1.0f, 0.2f)};
+    private static final Layer[] NONE = {};
+
+    /** Camera-relative ribbon geometry of one bolt for this frame. */
+    private record Geometry(LightningBolt bolt, float[] px, float[] py, float[] pz, float[] sx, float[] sy, float[] sz,
+                            float[] fade, float brightness) {}
+
+    private static final java.util.List<Geometry> FRAME = new java.util.ArrayList<>();
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
@@ -39,7 +54,7 @@ public final class LightningRenderer {
         Matrix4f pose = event.getPoseStack().last().pose();
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer consumer = buffers.getBuffer(SFRenderTypes.LIGHTNING);
+        FRAME.clear();
         frameMaxAhead = Double.NEGATIVE_INFINITY;
         frameClippedBolts = 0;
 
@@ -65,9 +80,19 @@ public final class LightningRenderer {
                     clipDir = fx.direction;
                 }
             }
-            drawBolt(consumer, pose, bolt, origin, brightness, clipPos, clipDir);
+            Geometry geo = buildGeometry(bolt, origin, brightness, clipPos, clipDir);
+            if (geo != null) FRAME.add(geo);
         }
-        buffers.endBatch(SFRenderTypes.LIGHTNING);
+        if (!FRAME.isEmpty()) {
+            // Pass 1: everything that emits light. Pass 2: dark bolt bodies and wind streaks, blended normally on top.
+            VertexConsumer additive = buffers.getBuffer(SFRenderTypes.LIGHTNING);
+            for (Geometry geo : FRAME) emit(additive, pose, geo, additiveLayers(geo.bolt().color));
+            buffers.endBatch(SFRenderTypes.LIGHTNING);
+            VertexConsumer blended = buffers.getBuffer(SFRenderTypes.LIGHTNING_BLENDED);
+            for (Geometry geo : FRAME) emit(blended, pose, geo, blendedLayers(geo.bolt().color));
+            buffers.endBatch(SFRenderTypes.LIGHTNING_BLENDED);
+            FRAME.clear();
+        }
         logTrailCheck();
     }
 
@@ -95,11 +120,10 @@ public final class LightningRenderer {
         }
     }
 
-    private static void drawBolt(VertexConsumer consumer, Matrix4f pose, LightningBolt bolt, Vec3 origin, float brightness,
-                                 Vec3 clipPos, Vec3 clipDir) {
+    private static Geometry buildGeometry(LightningBolt bolt, Vec3 origin, float brightness, Vec3 clipPos, Vec3 clipDir) {
         Vec3[] src = bolt.points;
         int n = src.length;
-        if (n < 2) return;
+        if (n < 2) return null;
 
         // Camera-relative positions, per-point ribbon side vectors and per-point alpha.
         float[] px = new float[n], py = new float[n], pz = new float[n];
@@ -139,13 +163,35 @@ public final class LightningRenderer {
         }
 
         if (clipPos != null) frameClippedBolts++;
-        LightningColor color = bolt.color;
-        int[] layerColors = {color.glow, color.mid, color.core};
-        for (int layer = 0; layer < 3; layer++) {
-            int rgb = layerColors[layer];
+        return new Geometry(bolt, px, py, pz, sx, sy, sz, fade, brightness);
+    }
+
+    private static Layer[] additiveLayers(LightningColor color) {
+        return switch (color.style) {
+            case ELECTRIC -> ELECTRIC_ADD;
+            case DARK -> DARK_ADD;
+            case WIND -> NONE;
+        };
+    }
+
+    private static Layer[] blendedLayers(LightningColor color) {
+        return switch (color.style) {
+            case ELECTRIC -> NONE;
+            case DARK -> DARK_BLEND;
+            case WIND -> WIND_BLEND;
+        };
+    }
+
+    private static void emit(VertexConsumer consumer, Matrix4f pose, Geometry geo, Layer[] layers) {
+        if (layers.length == 0) return;
+        LightningColor color = geo.bolt().color;
+        float[] px = geo.px(), py = geo.py(), pz = geo.pz(), sx = geo.sx(), sy = geo.sy(), sz = geo.sz(), fade = geo.fade();
+        int n = px.length;
+        for (Layer layer : layers) {
+            int rgb = layer.which() == Layer.GLOW ? color.glow : layer.which() == Layer.MID ? color.mid : color.core;
             float r = LightningColor.r(rgb), g = LightningColor.g(rgb), b = LightningColor.b(rgb);
-            float wm = LAYER_WIDTH[layer];
-            float baseAlpha = LAYER_ALPHA[layer] * brightness;
+            float wm = layer.width();
+            float baseAlpha = layer.alpha() * geo.brightness();
             for (int i = 0; i < n - 1; i++) {
                 int j = i + 1;
                 float a0 = baseAlpha * fade[i], a1 = baseAlpha * fade[j];

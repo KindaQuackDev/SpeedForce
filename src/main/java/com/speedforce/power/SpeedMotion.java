@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Measured movement of a player, tracked on both sides every tick (transient attachment, never saved). Abilities that
- * depend on how fast you are <em>actually</em> going (water running, supersonic collisions) read this rather than
+ * depend on how fast you are <em>actually</em> going (e.g. water running) read this rather than
  * the selected level.
  */
 public final class SpeedMotion {

@@ -115,9 +115,9 @@ public final class SpeedHud {
         int fill = (int) Math.round(Mth.clamp(mps / SCALE_MPS, 0, 1) * innerH);
         if (fill > 0) {
             int fy = bottom - fill;
-            g.fill(x0, fy, x1, bottom, argb(alpha, color.mid));
-            g.fill(x0, fy, x0 + 1, bottom, argb(alpha, color.core));
-            g.fill(x1 - 1, fy, x1, bottom, argb(alpha, shade(color.mid, 0.72f)));
+            g.fill(x0, fy, x1, bottom, argb(alpha, color.ui));
+            g.fill(x0, fy, x0 + 1, bottom, argb(alpha, lighten(color.ui, 0.45f)));
+            g.fill(x1 - 1, fy, x1, bottom, argb(alpha, shade(color.ui, 0.72f)));
         }
 
         // Mach marks: a line across the bar plus a short tick outside it, labelled M1..M3.
@@ -158,7 +158,7 @@ public final class SpeedHud {
             float r0 = maxR * (0.45f + random.nextFloat() * 0.35f) * (1.05f - 0.3f * k);
             float len = maxR * (0.15f + random.nextFloat() * 0.35f) * (0.6f + 0.7f * k);
             int thickness = random.nextFloat() < 0.25f ? 2 : 1;
-            int rgb = random.nextFloat() < 0.35f ? color.mid : 0xFFFFFF;
+            int rgb = random.nextFloat() < 0.35f ? color.ui : 0xFFFFFF;
             float a = k * (0.12f + random.nextFloat() * 0.3f);
 
             pose.pushPose();
@@ -167,6 +167,15 @@ public final class SpeedHud {
             g.fillGradient(0, (int) r0, thickness, (int) (r0 + len), argb(0, rgb), argb(a, rgb));
             pose.popPose();
         }
+    }
+
+    /** Mix towards white by {@code f} (0..1). */
+    private static int lighten(int rgb, float f) {
+        int r = (rgb >> 16) & 0xFF, gr = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        r += (int) ((255 - r) * f);
+        gr += (int) ((255 - gr) * f);
+        b += (int) ((255 - b) * f);
+        return (r << 16) | (gr << 8) | b;
     }
 
     private static int shade(int rgb, float f) {

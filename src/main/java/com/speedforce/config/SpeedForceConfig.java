@@ -13,8 +13,6 @@ public final class SpeedForceConfig {
     public static final ModConfigSpec.DoubleValue ATTACK_SPEED_BONUS_AT_TOP;
     public static final ModConfigSpec.DoubleValue HUNGER_AT_TOP;
     public static final ModConfigSpec.DoubleValue WATER_RUNNING_MIN_SPEED;
-    public static final ModConfigSpec.DoubleValue COLLISION_DAMAGE;
-    public static final ModConfigSpec.DoubleValue COLLISION_MIN_SPEED;
     public static final ModConfigSpec.BooleanValue RELAX_MOVEMENT_CHECK;
 
     static {
@@ -37,10 +35,6 @@ public final class SpeedForceConfig {
                 .defineInRange("hungerAtTop", 0.06, 0.0, 1.0);
         WATER_RUNNING_MIN_SPEED = b.comment("Actual speed (m/s) needed to run across water. 0 disables water running.")
                 .defineInRange("waterRunningMinSpeed", 200.0, 0.0, 2000.0);
-        COLLISION_DAMAGE = b.comment("Damage dealt to hostile mobs you run through at or above collisionMinSpeed. 0 disables.")
-                .defineInRange("collisionDamage", 50.0, 0.0, 1000.0);
-        COLLISION_MIN_SPEED = b.comment("Actual speed (m/s) needed for collision damage. 343 = Mach 1 (supersonic).")
-                .defineInRange("collisionMinSpeed", 343.0, 0.0, 2000.0);
         RELAX_MOVEMENT_CHECK = b.comment("Stop the server's 'moved too quickly' check rubber-banding active speedsters (multiplayer).")
                 .define("relaxMovementCheck", true);
         b.pop();

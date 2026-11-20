@@ -4,32 +4,60 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Colour of a speedster's lightning. The renderer, particles, HUD and screen tint all read from this enum; to add a
- * colour, append an entry (ids are sent by ordinal, so only ever append) plus its lang key.
- * <ul>
- *   <li>{@link #ORANGE}: CW-style; reserved for a future way of gaining speed.</li>
- *   <li>{@link #SAVITAR}: white with a very faint blue tint; granted by the Philosopher's Stone.</li>
- * </ul>
+ * A speedster's "signature": the colour and style of the lightning (or wind) they leave behind. The renderer,
+ * particles, sounds, HUD and screen tint all read from this enum, so adding a speedster type is one new entry plus a
+ * lang key ({@code speedforce.color.<name>}). Ids are sent over the network by ordinal: only ever append.
  */
 public enum LightningColor implements StringRepresentable {
-    ORANGE("orange", 0xFFB040, 0xFF5E00, 0xFF2A00),
-    SAVITAR("savitar", 0xFFFFFF, 0xE6EFFF, 0x9FC2FF);
+    /** CW-style orange; reserved for a future power source. */
+    ORANGE("orange", Style.ELECTRIC, 0xFFB040, 0xFF5E00, 0xFF2A00, 0xFF7A1A),
+    /** White with a very faint blue tint; granted by the Philosopher's Stone. */
+    SAVITAR("savitar", Style.ELECTRIC, 0xFFFFFF, 0xE6EFFF, 0x9FC2FF, 0xE6EFFF),
+    YELLOW("yellow", Style.ELECTRIC, 0xFFFBE0, 0xFFE02E, 0xFFB000, 0xFFD21F),
+    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C),
+    /** Pure white, no tint at all. */
+    WHITE("white", Style.ELECTRIC, 0xFFFFFF, 0xFFFFFF, 0xDADADA, 0xFFFFFF),
+    /** Black bolts with a white outline. */
+    BLACK("black", Style.DARK, 0x08080C, 0x000000, 0xFFFFFF, 0x3A3A3A),
+    PURPLE("purple", Style.ELECTRIC, 0xF2DCFF, 0xB048FF, 0x6400D2, 0xA040F0),
+    BLUE("blue", Style.ELECTRIC, 0xDCEEFF, 0x3A8CFF, 0x003CFF, 0x3A8CFF),
+    /** No lightning at all: only a rush of wind and dust behind the runner. */
+    WIND("wind", Style.WIND, 0xFFFFFF, 0xEEF3F8, 0xC8D6E4, 0xDDE6EE);
+
+    /** How a colour is drawn. */
+    public enum Style {
+        /** Glowing additive lightning. */
+        ELECTRIC,
+        /** Dark bolts: a white additive outline with a black, normally-blended core on top. */
+        DARK,
+        /** No lightning: faint, smooth air streaks, dust and wind sounds only. */
+        WIND
+    }
 
     public static final Codec<LightningColor> CODEC = StringRepresentable.fromEnum(LightningColor::values);
 
     private final String name;
+    public final Style style;
     /** Hot core of each bolt. */
     public final int core;
     /** Main body colour of each bolt. */
     public final int mid;
-    /** Wide, faint outer glow (also used for particles and the screen tint). */
+    /** Wide outer glow (the outline for {@link Style#DARK}); also used for the screen tint. */
     public final int glow;
+    /** Colour used by the HUD gauge and particles. */
+    public final int ui;
 
-    LightningColor(String name, int core, int mid, int glow) {
+    LightningColor(String name, Style style, int core, int mid, int glow, int ui) {
         this.name = name;
+        this.style = style;
         this.core = core;
         this.mid = mid;
         this.glow = glow;
+        this.ui = ui;
+    }
+
+    public boolean isElectric() {
+        return style != Style.WIND;
     }
 
     public static LightningColor byId(int id) {

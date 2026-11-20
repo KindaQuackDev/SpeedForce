@@ -45,6 +45,10 @@ public final class SpeedLoopSound extends AbstractTickableSoundInstance {
         }
     }
 
+    public Kind kind() {
+        return kind;
+    }
+
     public void fadeOut() {
         fading = true;
     }

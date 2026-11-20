@@ -23,6 +23,20 @@ public final class SFRenderTypes extends RenderType {
                     .setOutputState(PARTICLES_TARGET)
                     .createCompositeState(false));
 
+    /**
+     * Same geometry, normally alpha-blended: used for things that must darken or stay faint (black lightning bodies,
+     * wind streaks), which additive blending cannot draw.
+     */
+    public static final RenderType LIGHTNING_BLENDED = create("speedforce_lightning_blended",
+            DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1 << 16, false, false,
+            CompositeState.builder()
+                    .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setOutputState(PARTICLES_TARGET)
+                    .createCompositeState(false));
+
     private SFRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize, boolean crumbling,
                           boolean sort, Runnable setup, Runnable clear) {
         super(name, format, mode, bufferSize, crumbling, sort, setup, clear);

@@ -170,7 +170,7 @@ public final class SpeedFxManager {
             spawnParticles(level, player, fx, data, speedFactor);
         }
 
-        if (RANDOM.nextFloat() < (fx.moving ? 0.06f + speedFactor * 0.2f : 0.015f)) {
+        if (data.color().isElectric() && RANDOM.nextFloat() < (fx.moving ? 0.06f + speedFactor * 0.2f : 0.015f)) {
             level.playLocalSound(player.getX() + RANDOM.nextGaussian() * 0.6, player.getY() + 1.0, player.getZ() + RANDOM.nextGaussian() * 0.6,
                     ModSounds.CRACKLE.get(), SoundSource.PLAYERS, 0.5f + RANDOM.nextFloat() * 0.4f, 0.8f + RANDOM.nextFloat() * 0.6f, false);
         }
@@ -204,7 +204,8 @@ public final class SpeedFxManager {
         if (SpeedForceClientConfig.get(SpeedForceClientConfig.PARTICLES, true)) {
             for (int i = 0; i < 30; i++) {
                 Vec3 v = LightningBolt.randomUnit(RANDOM).scale(0.25);
-                level.addParticle(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1.0, player.getZ(), v.x, v.y, v.z);
+                level.addParticle(color.isElectric() ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.POOF,
+                        player.getX(), player.getY() + 1.0, player.getZ(), v.x, v.y, v.z);
             }
             DustParticleOptions dust = dust(color, 1.3f);
             for (int i = 0; i < 20; i++) {
@@ -272,6 +273,7 @@ public final class SpeedFxManager {
      */
     private static void spawnTrailBolt(Player player, SpeedsterFx fx, LightningColor color, boolean firstPerson, float levelFactor) {
         List<Vec3> trail = fx.trail;
+        boolean wind = !color.isElectric();
 
         double length = Math.max(2.5 + RANDOM.nextDouble() * (2.0 + levelFactor * 4.5), fx.lastStep * (1.1 + RANDOM.nextDouble() * 0.6));
         int segments = Mth.clamp((int) Math.ceil(length / 0.8), 3, MAX_SEGMENTS);
@@ -286,19 +288,20 @@ public final class SpeedFxManager {
         control.add(trail.get(0).add(side.scale(s)).add(0, h, 0));
         for (int k = 1; k <= segments; k++) {
             Vec3 base = pointAlongTrail(trail, length * k / segments);
-            h = Mth.clamp(h + RANDOM.nextGaussian() * 0.38, 0.05, 1.95);
-            s = Mth.clamp(s + RANDOM.nextGaussian() * 0.3, -sideLimit, sideLimit);
+            h = Mth.clamp(h + RANDOM.nextGaussian() * (wind ? 0.1 : 0.38), 0.05, 1.95);
+            s = Mth.clamp(s + RANDOM.nextGaussian() * (wind ? 0.08 : 0.3), -sideLimit, sideLimit);
             control.add(base.add(side.scale(s)).add(0, h, 0));
         }
 
-        Vec3[] pts = LightningBolt.jagged(control, RANDOM, 0.4f, 2);
-        float width = 0.022f + RANDOM.nextFloat() * 0.018f + levelFactor * 0.015f;
-        int life = 4 + RANDOM.nextInt(4);
+        // Wind: long, smooth, slow-fading air streaks instead of jagged bolts.
+        Vec3[] pts = wind ? LightningBolt.jagged(control, RANDOM, 0.05f, 1) : LightningBolt.jagged(control, RANDOM, 0.4f, 2);
+        float width = wind ? 0.05f + RANDOM.nextFloat() * 0.05f : 0.022f + RANDOM.nextFloat() * 0.018f + levelFactor * 0.015f;
+        int life = wind ? 6 + RANDOM.nextInt(6) : 4 + RANDOM.nextInt(4);
         long seed = RANDOM.nextLong();
         BOLTS.add(new LightningBolt(pts, width, life, -1, player.getId(), color, seed));
 
         // Occasional forks peel off the main channel, angled backwards.
-        if (RANDOM.nextFloat() < 0.45f && pts.length > 4) {
+        if (!wind && RANDOM.nextFloat() < 0.45f && pts.length > 4) {
             Vec3 from = pts[1 + RANDOM.nextInt(pts.length - 2)];
             Vec3 dir = LightningBolt.randomUnit(RANDOM).add(fx.direction.scale(-1.2)).normalize();
             Vec3 to = from.add(dir.scale(0.4 + RANDOM.nextDouble() * 0.9));
@@ -328,6 +331,7 @@ public final class SpeedFxManager {
      */
     private static void spawnBodyArc(Player player, SpeedsterFx fx, LightningColor color, boolean firstPerson,
                                      float minLen, float maxLen, int life) {
+        if (!color.isElectric()) return;
         double maxHeight = firstPerson ? 1.0 : 1.8;
         Vec3 start = new Vec3((RANDOM.nextDouble() - 0.5) * 0.7, RANDOM.nextDouble() * maxHeight, (RANDOM.nextDouble() - 0.5) * 0.7);
         Vec3 dir = LightningBolt.randomUnit(RANDOM);
@@ -350,7 +354,7 @@ public final class SpeedFxManager {
     private static void spawnParticles(ClientLevel level, Player player, SpeedsterFx fx, SpeedData data, float speedFactor) {
         LightningColor color = data.color();
         if (!fx.moving) {
-            if (RANDOM.nextFloat() < 0.15f) {
+            if (color.isElectric() && RANDOM.nextFloat() < 0.15f) {
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, player.getRandomX(0.6), player.getRandomY(), player.getRandomZ(0.6), 0, 0, 0);
             }
             return;
@@ -366,8 +370,8 @@ public final class SpeedFxManager {
                     p.z + (RANDOM.nextDouble() - 0.5) * 0.8, 0, 0, 0);
         }
         if (RANDOM.nextFloat() < 0.5f) {
-            level.addParticle(ParticleTypes.ELECTRIC_SPARK, player.getRandomX(0.8), player.getRandomY(), player.getRandomZ(0.8),
-                    back.x * 0.2, 0.05, back.z * 0.2);
+            level.addParticle(color.isElectric() ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CLOUD,
+                    player.getRandomX(0.8), player.getRandomY(), player.getRandomZ(0.8), back.x * 0.2, 0.05, back.z * 0.2);
         }
 
         double kick = 0.2 + speedFactor * 0.6;
@@ -398,18 +402,29 @@ public final class SpeedFxManager {
     }
 
     private static DustParticleOptions dust(LightningColor color, float scale) {
-        return new DustParticleOptions(new Vector3f(LightningColor.r(color.mid), LightningColor.g(color.mid), LightningColor.b(color.mid)), scale);
+        return new DustParticleOptions(new Vector3f(LightningColor.r(color.ui), LightningColor.g(color.ui), LightningColor.b(color.ui)), scale);
     }
 
     // ------------------------------------------------------------------ sounds
 
     private static void ensureLoops(Minecraft mc, Player player, SpeedsterFx fx, boolean isLocal) {
         var sounds = mc.getSoundManager();
+        // Electric speedsters hum and crackle; wind-only speedsters just roar. The local player always hears wind.
+        boolean electric = fx.lastState == null || fx.lastState.color().isElectric();
+        SpeedLoopSound.Kind mainKind = electric ? SpeedLoopSound.Kind.ENERGY : SpeedLoopSound.Kind.WIND;
+        if (fx.runLoop != null && fx.runLoop.kind() != mainKind) {
+            fx.runLoop.fadeOut();
+            fx.runLoop = null;
+        }
         if (fx.runLoop == null || fx.runLoop.isStopped() || !sounds.isActive(fx.runLoop)) {
-            fx.runLoop = new SpeedLoopSound(player, fx, SpeedLoopSound.Kind.ENERGY, isLocal);
+            fx.runLoop = new SpeedLoopSound(player, fx, mainKind, isLocal);
             sounds.play(fx.runLoop);
         }
-        if (isLocal && (fx.windLoop == null || fx.windLoop.isStopped() || !sounds.isActive(fx.windLoop))) {
+        if (!electric && fx.windLoop != null) {
+            fx.windLoop.fadeOut();
+            fx.windLoop = null;
+        }
+        if (electric && isLocal && (fx.windLoop == null || fx.windLoop.isStopped() || !sounds.isActive(fx.windLoop))) {
             fx.windLoop = new SpeedLoopSound(player, fx, SpeedLoopSound.Kind.WIND, true);
             sounds.play(fx.windLoop);
         }
