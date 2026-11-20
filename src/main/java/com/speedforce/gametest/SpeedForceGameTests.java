@@ -1,7 +1,21 @@
 package com.speedforce.gametest;
 
 import com.speedforce.SpeedForce;
+import com.speedforce.power.LightningColor;
+import com.speedforce.power.SpeedData;
+import com.speedforce.power.SpeedPowerHandler;
+import com.speedforce.power.SpeedStates;
 import com.speedforce.registry.ModItems;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
@@ -64,6 +78,91 @@ public final class SpeedForceGameTests {
         ItemStack result = craft(helper, grid(Items.DIAMOND, ring));
         helper.assertTrue(result.isEmpty(), "Recipe must not match without the dragon egg in the centre, got " + result);
         helper.succeed();
+    }
+
+    // ------------------------------------------------------------------ lightning-strike origin
+
+    private static ServerPlayer playerWithEffects(GameTestHelper helper, int effects) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Vec3 pos = helper.absoluteVec(new Vec3(0.5, 1, 0.5));
+        player.teleportTo(pos.x, pos.y, pos.z);
+        List<Holder<MobEffect>> pool = List.of(MobEffects.MOVEMENT_SPEED, MobEffects.DAMAGE_BOOST, MobEffects.REGENERATION,
+                MobEffects.FIRE_RESISTANCE);
+        for (int i = 0; i < effects; i++) player.addEffect(new MobEffectInstance(pool.get(i), 600));
+        return player;
+    }
+
+    private static void strike(GameTestHelper helper, ServerPlayer player) {
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(helper.getLevel());
+        bolt.moveTo(player.getX(), player.getY(), player.getZ());
+        helper.getLevel().addFreshEntity(bolt);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void lightningWithThreeEffectsGrantsYellow(GameTestHelper helper) {
+        ServerPlayer player = playerWithEffects(helper, 3);
+        helper.assertFalse(SpeedStates.get(player).speedster(), "Mock player should start without powers");
+        strike(helper, player);
+        helper.runAfterDelay(10, () -> {
+            SpeedData data = SpeedStates.get(player);
+            helper.assertTrue(data.speedster(), "3 effects + lightning should grant the Speed Force");
+            helper.assertTrue(data.color() == LightningColor.YELLOW, "Lightning origin should be yellow, was " + data.color());
+            player.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void lightningWithTwoEffectsDoesNothing(GameTestHelper helper) {
+        ServerPlayer player = playerWithEffects(helper, 2);
+        strike(helper, player);
+        helper.runAfterDelay(10, () -> {
+            helper.assertFalse(SpeedStates.get(player).speedster(), "Only 2 effects must not grant the Speed Force");
+            player.discard();
+            helper.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------------ Velocity 9
+
+    private static float inject(GameTestHelper helper, ServerPlayer player) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.VELOCITY_9.get()));
+        float before = player.getHealth();
+        player.getItemInHand(InteractionHand.MAIN_HAND).use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(), "Velocity 9 should be consumed");
+        return before - player.getHealth();
+    }
+
+    /** Freshly joined players are immune to damage for 60 ticks (spawn protection); inject after that. */
+    private static final int AFTER_SPAWN_PROTECTION = 70;
+
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void velocity9TurnsSpeedsterBlueAndCostsQuarterHealth(GameTestHelper helper) {
+        ServerPlayer player = playerWithEffects(helper, 0);
+        SpeedPowerHandler.grantPowers(player, LightningColor.WHITE);
+        helper.runAfterDelay(AFTER_SPAWN_PROTECTION, () -> {
+            float damage = inject(helper, player);
+            helper.assertTrue(Math.abs(damage - player.getMaxHealth() / 4f) < 0.01f,
+                    "Expected " + player.getMaxHealth() / 4f + " damage, took " + damage);
+            helper.assertTrue(SpeedStates.get(player).color() == LightningColor.BLUE,
+                    "Velocity 9 should turn lightning blue, was " + SpeedStates.get(player).color());
+            player.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void velocity9WithoutSpeedForceOnlyHurts(GameTestHelper helper) {
+        ServerPlayer player = playerWithEffects(helper, 0);
+        helper.runAfterDelay(AFTER_SPAWN_PROTECTION, () -> {
+            float damage = inject(helper, player);
+            helper.assertTrue(Math.abs(damage - player.getMaxHealth() / 4f) < 0.01f,
+                    "Expected " + player.getMaxHealth() / 4f + " damage, took " + damage);
+            helper.assertFalse(SpeedStates.get(player).speedster(), "Velocity 9 alone must not grant the Speed Force");
+            player.discard();
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty")

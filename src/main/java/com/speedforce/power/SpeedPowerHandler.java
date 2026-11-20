@@ -31,6 +31,9 @@ public final class SpeedPowerHandler {
 
     public enum Action { TOGGLE, SPEED_UP, SPEED_DOWN }
 
+    /** Players within this distance get state updates immediately (beyond the max entity tracking range of 512). */
+    private static final double SYNC_RANGE_SQ = 520.0 * 520.0;
+
     public static void registerEvents(IEventBus bus) {
         bus.addListener(SpeedPowerHandler::onPlayerTick);
         bus.addListener(SpeedPowerHandler::onStartTracking);
@@ -102,7 +105,21 @@ public final class SpeedPowerHandler {
     }
 
     private static void sync(ServerPlayer player, SpeedData data) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, SpeedStatePayload.of(player, data));
+        // To the player and everyone near enough to see them; players further away get the state when they start
+        // tracking. Only connections that negotiated the channel get it (NeoForge throws otherwise, e.g. for fake
+        // players).
+        SpeedStatePayload payload = SpeedStatePayload.of(player, data);
+        for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
+            if (other == player || (other.level() == player.level() && other.distanceToSqr(player) < SYNC_RANGE_SQ)) {
+                sendIfSupported(other, payload);
+            }
+        }
+    }
+
+    private static void sendIfSupported(ServerPlayer target, SpeedStatePayload payload) {
+        if (target.connection != null && target.connection.hasChannel(payload)) {
+            PacketDistributor.sendToPlayer(target, payload);
+        }
     }
 
     // ------------------------------------------------------------------ ticking (both sides)
@@ -165,7 +182,7 @@ public final class SpeedPowerHandler {
 
     private static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher) {
-            PacketDistributor.sendToPlayer(watcher, SpeedStatePayload.of(target, target.getData(ModAttachments.SPEED)));
+            sendIfSupported(watcher, SpeedStatePayload.of(target, target.getData(ModAttachments.SPEED)));
         }
     }
 
