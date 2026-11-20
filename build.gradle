@@ -45,6 +45,17 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// Optionally run the dev game on a newer Java than we compile with (the mod itself stays Java 21), e.g. to test
+// alongside mods built for Java 25 such as C2ME 0.4:
+//   ./gradlew runClient -PrunJavaVersion=25 -Porg.gradle.java.installations.paths=<path to a Java 25 install>
+if (project.hasProperty('runJavaVersion')) {
+    tasks.matching { it.name.startsWith('run') && it.hasProperty('javaLauncher') }.configureEach {
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(project.property('runJavaVersion').toString() as int)
+        }
+    }
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version      : minecraft_version,

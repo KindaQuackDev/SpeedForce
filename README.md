@@ -59,6 +59,16 @@ Every visual can be turned down or off in *Mods → SpeedForce → Config* (clie
 ./gradlew runClient -PquickPlay="New World"   # boot straight into an existing dev world
 ```
 
+**Testing with C2ME (recommended for top speeds):** C2ME 0.4 for 1.21.1 (including its OpenCL module) is compiled for
+**Java 25** and crashes on startup under Java 21 (`UnsupportedClassVersionError`, class file version 69). SpeedForce
+itself targets Java 21 but runs fine on 25. In a launcher, point the instance at a Java 25 runtime (Prism: Edit →
+Settings → Java → Java Executable, and tick *Skip Java compatibility checks*). For the dev client, drop the jars in
+`run/mods` and run on Java 25:
+
+```bash
+./gradlew runClient -PrunJavaVersion=25 -Porg.gradle.java.installations.paths=<path to a Java 25 install>
+```
+
 - `src/main/java/com/speedforce/power`: server-authoritative state (`SpeedData` attachment), levels, attribute logic
 - `src/main/java/com/speedforce/network`: control (C→S) and state replication (S→C) payloads
 - `src/main/java/com/speedforce/client`: keybinds, `fx/` (lightning, camera, HUD, post effect), `render/`, `sound/`
