@@ -4,6 +4,7 @@ import com.speedforce.SpeedForce;
 import com.speedforce.client.SpeedForceClientConfig;
 import com.speedforce.client.sound.SpeedLoopSound;
 import com.speedforce.power.LightningColor;
+import com.speedforce.power.SpeedAbility;
 import com.speedforce.power.SpeedData;
 import com.speedforce.power.SpeedLevels;
 import com.speedforce.power.SpeedStates;
@@ -276,26 +277,42 @@ public final class SpeedFxManager {
     }
 
     /**
-     * Erratic crackling: long random gaps, then a short burst (1-4 ticks) of several flickering arcs of very different
-     * lengths and a sharp snap. Arcs live only 1-2 ticks, so the effect reads as unstable sparking, not a steady glow.
+     * Erratic, sporadic crackling. An "instability" level drifts at random, so there are calm stretches and frantic
+     * ones; bursts vary from a lone spark to a storm of arcs; strikes sometimes double up a couple of ticks apart; and
+     * stray single sparks pop between bursts. Arcs live only 1-3 ticks, so it reads as unstable sparking.
      */
     private static void unstableCrackle(ClientLevel level, Player player, SpeedsterFx fx, LightningColor color,
                                         boolean firstPerson, float density) {
+        // Random walk of instability in [0, 1], occasionally jolted.
+        fx.instability = Mth.clamp(fx.instability + (RANDOM.nextFloat() - 0.5f) * 0.18f, 0f, 1f);
+        if (RANDOM.nextFloat() < 0.01f) fx.instability = RANDOM.nextFloat();
+
         if (fx.burstTicks <= 0) {
-            if (RANDOM.nextFloat() >= 0.07f * density) return;
-            fx.burstTicks = 1 + RANDOM.nextInt(4);
-            level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), ModSounds.CRACKLE.get(), SoundSource.PLAYERS,
-                    0.7f + RANDOM.nextFloat() * 0.4f, 0.6f + RANDOM.nextFloat() * 0.9f, false);
+            float chance = (0.015f + 0.2f * fx.instability * fx.instability) * density;
+            if (RANDOM.nextFloat() < chance || (fx.echoTicks > 0 && --fx.echoTicks == 0)) {
+                // Heavy-tailed burst length: mostly short, sometimes long.
+                fx.burstTicks = RANDOM.nextFloat() < 0.75f ? 1 + RANDOM.nextInt(2) : 3 + RANDOM.nextInt(5);
+                fx.burstPower = 0.3f + RANDOM.nextFloat() * (0.4f + fx.instability);
+                if (RANDOM.nextFloat() < 0.25f) fx.echoTicks = 2 + RANDOM.nextInt(5); // a second strike soon after
+                level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), ModSounds.CRACKLE.get(), SoundSource.PLAYERS,
+                        0.5f + fx.burstPower * 0.5f, 0.55f + RANDOM.nextFloat() * 1.0f, false);
+            } else {
+                if (RANDOM.nextFloat() < 0.02f * density) {
+                    spawnBodyArc(player, fx, color, firstPerson, 0.15f, 0.5f, 2); // stray spark
+                }
+                return;
+            }
         }
         fx.burstTicks--;
-        int arcs = 1 + RANDOM.nextInt(4);
+        int arcs = RANDOM.nextFloat() < 0.15f ? 0 : 1 + RANDOM.nextInt(1 + Math.round(fx.burstPower * 5));
         for (int i = 0; i < arcs; i++) {
-            float max = RANDOM.nextFloat() < 0.3f ? 1.6f : 0.7f;
-            spawnBodyArc(player, fx, color, firstPerson, 0.2f, max, 1 + RANDOM.nextInt(2));
+            float roll = RANDOM.nextFloat();
+            float max = roll < 0.15f ? 2.0f : roll < 0.5f ? 1.1f : 0.6f;
+            spawnBodyArc(player, fx, color, firstPerson, 0.15f, max, 2 + RANDOM.nextInt(3));
         }
-        if (RANDOM.nextFloat() < 0.35f) {
+        if (RANDOM.nextFloat() < 0.3f) {
             level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), ModSounds.CRACKLE.get(), SoundSource.PLAYERS,
-                    0.35f + RANDOM.nextFloat() * 0.3f, 1.0f + RANDOM.nextFloat() * 0.6f, false);
+                    0.25f + RANDOM.nextFloat() * 0.4f, 0.9f + RANDOM.nextFloat() * 0.8f, false);
         }
     }
 
@@ -359,7 +376,7 @@ public final class SpeedFxManager {
             fx.windLoop.fadeOut();
             fx.windLoop = null;
         }
-        boolean vibrates = fx.lastState != null && fx.lastState.color().has(LightningColor.Trait.VIBRATION);
+        boolean vibrates = fx.lastState != null && fx.lastState.has(SpeedAbility.VIBRATION);
         if (!vibrates && fx.vibrationLoop != null) {
             fx.vibrationLoop.fadeOut();
             fx.vibrationLoop = null;

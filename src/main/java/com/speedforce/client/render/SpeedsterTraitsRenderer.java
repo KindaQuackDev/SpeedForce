@@ -5,7 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.speedforce.SpeedForce;
 import com.speedforce.client.fx.SpeedFxManager;
 import com.speedforce.client.fx.SpeedsterFx;
+import com.speedforce.client.SpeedForceClientConfig;
 import com.speedforce.power.LightningColor;
+import com.speedforce.power.SpeedAbility;
 import com.speedforce.power.SpeedData;
 import com.speedforce.power.SpeedStates;
 import net.minecraft.client.Minecraft;
@@ -30,7 +32,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  * Per-speedster body traits ({@link LightningColor.Trait}) while powered up:
  * <ul>
  *   <li>{@code GLOWING_EYES}: emissive red eyes drawn on the face and hat layer (visible in the dark);</li>
- *   <li>{@code VIBRATION}: while standing still, the body jitters by a fresh tiny offset every frame (a rapid
+ *   <li>the {@link SpeedAbility#VIBRATION} ability (any colour): while standing still, the body jitters by a fresh tiny offset every frame (a rapid
  *       blur, with a humming loop played by {@link SpeedFxManager}); the local player's first-person hands shake
  *       too. Stops while running so it never fights the running effects.</li>
  * </ul>
@@ -38,8 +40,9 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 public final class SpeedsterTraitsRenderer {
     private static final ResourceLocation RED_EYES = SpeedForce.id("textures/entity/red_eyes.png");
     private static final RandomSource JITTER = RandomSource.create();
-    private static final float BODY_JITTER = 0.045f;
-    private static final float HAND_JITTER = 0.012f;
+    /** Jitter amplitude in blocks at intensity 1.0 (scaled by the client "vibrationIntensity" option). */
+    private static final float BODY_JITTER = 0.07f;
+    private static final float HAND_JITTER = 0.02f;
     private static final int FULL_BRIGHT = 0xF000F0;
 
     private static boolean pushed;
@@ -49,9 +52,13 @@ public final class SpeedsterTraitsRenderer {
         return data.active() && data.color().has(trait);
     }
 
-    /** Vibration only while standing still, so it never fights the running effects. */
+    /**
+     * The VIBRATION ability (any lightning colour) shows only while powered up and standing still, so it never fights
+     * the running effects.
+     */
     private static boolean vibrating(Player player) {
-        if (!hasTrait(player, LightningColor.Trait.VIBRATION)) return false;
+        SpeedData data = SpeedStates.get(player);
+        if (!data.active() || !data.has(SpeedAbility.VIBRATION)) return false;
         SpeedsterFx fx = SpeedFxManager.get(player.getId());
         return fx == null || !fx.moving;
     }
@@ -94,7 +101,9 @@ public final class SpeedsterTraitsRenderer {
         if (!vibrating(event.getEntity())) return;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        pose.translate(jitter(BODY_JITTER), jitter(BODY_JITTER * 0.5f), jitter(BODY_JITTER));
+        float k = intensity();
+        if (k <= 0) return;
+        pose.translate(jitter(BODY_JITTER * k), jitter(BODY_JITTER * 0.5f * k), jitter(BODY_JITTER * k));
         pushed = true;
     }
 
@@ -108,7 +117,12 @@ public final class SpeedsterTraitsRenderer {
     public static void onRenderHand(RenderHandEvent event) {
         Player player = Minecraft.getInstance().player;
         if (player == null || !vibrating(player)) return;
-        event.getPoseStack().translate(jitter(HAND_JITTER), jitter(HAND_JITTER), 0);
+        float k = intensity();
+        event.getPoseStack().translate(jitter(HAND_JITTER * k), jitter(HAND_JITTER * k), 0);
+    }
+
+    private static float intensity() {
+        return SpeedForceClientConfig.get(SpeedForceClientConfig.VIBRATION_INTENSITY, 1.0).floatValue();
     }
 
     private static float jitter(float amount) {

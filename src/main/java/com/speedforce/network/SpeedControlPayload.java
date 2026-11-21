@@ -7,14 +7,25 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client → server: "toggle my speed" / "next level" / "previous level". The server validates everything. */
-public record SpeedControlPayload(SpeedPowerHandler.Action action) implements CustomPacketPayload {
+/**
+ * Client -> server: a control request (toggle speed, level up/down, toggle an ability). {@code arg} carries the
+ * ability id for {@link SpeedPowerHandler.Action#TOGGLE_ABILITY}. The server validates everything.
+ */
+public record SpeedControlPayload(SpeedPowerHandler.Action action, int arg) implements CustomPacketPayload {
     public static final Type<SpeedControlPayload> TYPE = new Type<>(SpeedForce.id("control"));
 
-    public static final StreamCodec<ByteBuf, SpeedControlPayload> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(
-            ordinal -> new SpeedControlPayload(SpeedPowerHandler.Action.values()[
-                    Math.floorMod(ordinal, SpeedPowerHandler.Action.values().length)]),
-            payload -> payload.action().ordinal());
+    private static final StreamCodec<ByteBuf, SpeedPowerHandler.Action> ACTION_CODEC = ByteBufCodecs.VAR_INT.map(
+            ordinal -> SpeedPowerHandler.Action.values()[Math.floorMod(ordinal, SpeedPowerHandler.Action.values().length)],
+            SpeedPowerHandler.Action::ordinal);
+
+    public static final StreamCodec<ByteBuf, SpeedControlPayload> STREAM_CODEC = StreamCodec.composite(
+            ACTION_CODEC, SpeedControlPayload::action,
+            ByteBufCodecs.VAR_INT, SpeedControlPayload::arg,
+            SpeedControlPayload::new);
+
+    public SpeedControlPayload(SpeedPowerHandler.Action action) {
+        this(action, 0);
+    }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

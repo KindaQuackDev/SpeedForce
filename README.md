@@ -11,6 +11,7 @@ screen and sound effects. The stone's power is Savitar's: white lightning with a
 | **V** | Toggle super speed |
 | **G** | Speed level up (hold to sweep) |
 | **B** | Speed level down (hold to sweep) |
+| **H** | Toggle Vibration (ability, any lightning colour) |
 
 All keys are rebindable under *Controls → SpeedForce*.
 
@@ -41,8 +42,8 @@ At the highest levels you will outrun chunk loading; the world ahead catches up 
 - Lightning trail and body arcs, drawn for every speedster you can see. Each speedster has a signature: white with a
   faint blue tint (Savitar, from the Philosopher's Stone), yellow (lightning strike), blue (Velocity 9), orange,
   red, pure white, purple, black (dark bolts with a white
-  outline), or wind (no lightning, just air streaks). Red speedsters also get glowing red eyes and a vibrating
-  body; blue speedsters crackle with far more lightning
+  outline), or wind (no lightning, just air streaks). Red speedsters also get glowing red eyes; blue speedsters
+  crackle erratically while standing still
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns
 - Sonic booms (sound, lightning burst and camera punch) at Mach 1, 2 and 3

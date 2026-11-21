@@ -29,7 +29,7 @@ public final class SpeedPowerHandler {
     private static final ResourceLocation SAFE_FALL_ID = SpeedForce.id("speedster_safe_fall");
     private static final ResourceLocation ATTACK_ID = SpeedForce.id("speedster_attack_speed");
 
-    public enum Action { TOGGLE, SPEED_UP, SPEED_DOWN }
+    public enum Action { TOGGLE, SPEED_UP, SPEED_DOWN, TOGGLE_ABILITY }
 
     /** Players within this distance get state updates immediately (beyond the max entity tracking range of 512). */
     private static final double SYNC_RANGE_SQ = 520.0 * 520.0;
@@ -44,12 +44,29 @@ public final class SpeedPowerHandler {
 
     // ------------------------------------------------------------------ requests
 
-    public static void handle(ServerPlayer player, Action action) {
+    public static void handle(ServerPlayer player, Action action, int arg) {
         switch (action) {
             case TOGGLE -> toggle(player);
             case SPEED_UP -> changeLevel(player, 1);
             case SPEED_DOWN -> changeLevel(player, -1);
+            case TOGGLE_ABILITY -> {
+                SpeedAbility ability = SpeedAbility.byId(arg);
+                if (ability != null) toggleAbility(player, ability);
+            }
         }
+    }
+
+    /** Switch a speedster ability on or off (any lightning colour). */
+    public static void toggleAbility(ServerPlayer player, SpeedAbility ability) {
+        SpeedData data = player.getData(ModAttachments.SPEED);
+        if (!data.speedster()) {
+            notConnected(player);
+            return;
+        }
+        boolean enabled = !data.has(ability);
+        set(player, data.withAbility(ability, enabled));
+        player.displayClientMessage(Component.translatable(enabled ? "message.speedforce.ability.on" : "message.speedforce.ability.off",
+                ability.displayName()).withStyle(enabled ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
     }
 
     /**

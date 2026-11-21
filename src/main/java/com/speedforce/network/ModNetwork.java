@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Payload registration. Handlers run on the main thread (the 1.21.1 default). */
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -20,7 +20,7 @@ public final class ModNetwork {
 
     private static void handleControl(SpeedControlPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            SpeedPowerHandler.handle(player, payload.action());
+            SpeedPowerHandler.handle(player, payload.action(), payload.arg());
         }
     }
 

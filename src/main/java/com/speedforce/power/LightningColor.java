@@ -15,8 +15,8 @@ public enum LightningColor implements StringRepresentable {
     WHITE("white", Style.ELECTRIC, 0xFFFFFF, 0xE6EFFF, 0x9FC2FF, 0xE6EFFF),
     /** Granted by being struck by lightning while under several potion effects. */
     YELLOW("yellow", Style.ELECTRIC, 0xFFFBE0, 0xFFE02E, 0xFFB000, 0xFFD21F),
-    /** Reverse-Flash style: glowing red eyes and a vibrating body while powered up. */
-    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C, Trait.GLOWING_EYES, Trait.VIBRATION),
+    /** Reverse-Flash style: glowing red eyes while powered up. */
+    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C, Trait.GLOWING_EYES),
     /** Pure white, no tint at all. */
     PURE_WHITE("pure_white", Style.ELECTRIC, 0xFFFFFF, 0xFFFFFF, 0xDADADA, 0xFFFFFF),
     /** Black bolts with a white outline. */
@@ -32,8 +32,6 @@ public enum LightningColor implements StringRepresentable {
     public enum Trait {
         /** Red glowing eyes while powered up. */
         GLOWING_EYES,
-        /** The body vibrates (rapid jitter, with a humming sound) while powered up and standing still. */
-        VIBRATION,
         /** Random, unstable bursts of crackling lightning over the body while powered up and standing still. */
         UNSTABLE_CRACKLE
     }

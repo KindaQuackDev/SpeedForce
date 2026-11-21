@@ -88,5 +88,11 @@
   "message.speedforce.velocity9.blue": "Velocity 9 burns through your veins. Your lightning turns blue.",
   "message.speedforce.velocity9.nothing": "The serum burns, but without the Speed Force it does nothing.",
   "message.speedforce.granted_lightning": "The lightning and the chemicals in your blood ignite the Speed Force. %s toggles super speed, %s / %s shift your speed (hold to sweep).",
-  "subtitles.speedforce.vibration": "Speedster vibrates"
+  "subtitles.speedforce.vibration": "Speedster vibrates",
+  "key.speedforce.ability.vibration": "Toggle Vibration",
+  "speedforce.ability.vibration": "Vibration",
+  "message.speedforce.ability.on": "%s: on",
+  "message.speedforce.ability.off": "%s: off",
+  "speedforce.configuration.vibrationIntensity": "Vibration Intensity",
+  "speedforce.configuration.vibrationIntensity.tooltip": "How strongly vibrating speedsters shake (body and first-person hands). 1 is the default, 0 hides the shake."
 }

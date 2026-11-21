@@ -31,6 +31,10 @@ public final class SpeedsterFx {
     public int idleTicks;
     /** Remaining ticks of the current unstable-crackle burst. */
     public int burstTicks;
+    /** Unstable crackle: drifting instability level, current burst strength, and a pending second strike. */
+    public float instability = 0.3f;
+    public float burstPower;
+    public int echoTicks;
     /** Vibration hum (speedsters with the VIBRATION trait). */
     public SpeedLoopSound vibrationLoop;
 

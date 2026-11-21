@@ -2,6 +2,7 @@ package com.speedforce.gametest;
 
 import com.speedforce.SpeedForce;
 import com.speedforce.power.LightningColor;
+import com.speedforce.power.SpeedAbility;
 import com.speedforce.power.SpeedData;
 import com.speedforce.power.SpeedPowerHandler;
 import com.speedforce.power.SpeedStates;
@@ -165,6 +166,35 @@ public final class SpeedForceGameTests {
             player.discard();
             helper.succeed();
         });
+    }
+
+    // ------------------------------------------------------------------ abilities
+
+    @GameTest(template = "empty")
+    public static void vibrationAbilityTogglesForSpeedstersOnly(GameTestHelper helper) {
+        ServerPlayer outsider = playerWithEffects(helper, 0);
+        SpeedPowerHandler.toggleAbility(outsider, SpeedAbility.VIBRATION);
+        helper.assertFalse(SpeedStates.get(outsider).has(SpeedAbility.VIBRATION), "Non-speedsters must not get abilities");
+
+        ServerPlayer player = playerWithEffects(helper, 0);
+        SpeedPowerHandler.grantPowers(player, LightningColor.WHITE);
+        helper.assertFalse(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Vibration should start off");
+        SpeedPowerHandler.toggleAbility(player, SpeedAbility.VIBRATION);
+        helper.assertTrue(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "First toggle should enable vibration");
+        SpeedPowerHandler.toggleAbility(player, SpeedAbility.VIBRATION);
+        helper.assertFalse(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Second toggle should disable it");
+        outsider.discard();
+        player.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void abilitiesSurviveSaveAndLoad(GameTestHelper helper) {
+        SpeedData data = new SpeedData(true, true, 12, LightningColor.BLUE, 0).withAbility(SpeedAbility.VIBRATION, true);
+        var json = SpeedData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow();
+        SpeedData loaded = SpeedData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
+        helper.assertTrue(loaded.equals(data), "Round trip changed the data: " + json + " -> " + loaded);
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

@@ -13,6 +13,7 @@ public final class SpeedForceClientConfig {
     public static final ModConfigSpec.BooleanValue SPEED_LINES;
     public static final ModConfigSpec.BooleanValue MOTION_BLUR;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
+    public static final ModConfigSpec.DoubleValue VIBRATION_INTENSITY;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -25,6 +26,11 @@ public final class SpeedForceClientConfig {
                 .define("motionBlur", true);
         SHOW_HUD = b.comment("Speed level / speedometer HUD.")
                 .define("showHud", true);
+        b.pop();
+
+        b.push("abilities");
+        VIBRATION_INTENSITY = b.comment("How strongly vibrating speedsters shake (body and first-person hands). 0 hides the shake.")
+                .defineInRange("vibrationIntensity", 1.0, 0.0, 3.0);
         b.pop();
 
         b.push("camera");

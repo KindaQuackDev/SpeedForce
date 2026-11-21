@@ -2,6 +2,7 @@ package com.speedforce.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.speedforce.network.SpeedControlPayload;
+import com.speedforce.power.SpeedAbility;
 import com.speedforce.power.SpeedPowerHandler;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,10 @@ public final class ModKeyMappings {
     public static final KeyMapping SPEED_DOWN = new KeyMapping("key.speedforce.speed_down", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
+    /** Speedster abilities, one key each (more will join this list). */
+    public static final KeyMapping ABILITY_VIBRATION = new KeyMapping("key.speedforce.ability.vibration",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
     private static int upHeld;
     private static int downHeld;
 
@@ -35,6 +40,7 @@ public final class ModKeyMappings {
         event.register(TOGGLE);
         event.register(SPEED_UP);
         event.register(SPEED_DOWN);
+        event.register(ABILITY_VIBRATION);
     }
 
     /** Called every client tick. */
@@ -43,6 +49,10 @@ public final class ModKeyMappings {
         while (TOGGLE.consumeClick()) send(SpeedPowerHandler.Action.TOGGLE);
         while (SPEED_UP.consumeClick()) send(SpeedPowerHandler.Action.SPEED_UP);
         while (SPEED_DOWN.consumeClick()) send(SpeedPowerHandler.Action.SPEED_DOWN);
+        while (ABILITY_VIBRATION.consumeClick()) {
+            PacketDistributor.sendToServer(new SpeedControlPayload(SpeedPowerHandler.Action.TOGGLE_ABILITY,
+                    SpeedAbility.VIBRATION.ordinal()));
+        }
         upHeld = repeat(SPEED_UP, upHeld, SpeedPowerHandler.Action.SPEED_UP);
         downHeld = repeat(SPEED_DOWN, downHeld, SpeedPowerHandler.Action.SPEED_DOWN);
     }
