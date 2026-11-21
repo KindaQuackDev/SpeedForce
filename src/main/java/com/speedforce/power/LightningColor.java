@@ -22,11 +22,14 @@ public enum LightningColor implements StringRepresentable {
     /** Black bolts with a white outline. */
     BLACK("black", Style.DARK, 0x08080C, 0x000000, 0xFFFFFF, 0x3A3A3A),
     PURPLE("purple", Style.ELECTRIC, 0xF2DCFF, 0xB048FF, 0x6400D2, 0xA040F0),
-    /** Velocity 9. */
     /** Velocity 9: erratic, unstable crackling while standing still. */
     BLUE("blue", Style.ELECTRIC, 0xDCEEFF, 0x3A8CFF, 0x003CFF, 0x3A8CFF, Trait.UNSTABLE_CRACKLE),
     /** No lightning at all: only a rush of wind and dust behind the runner. */
-    WIND("wind", Style.WIND, 0xFFFFFF, 0xEEF3F8, 0xC8D6E4, 0xDDE6EE);
+    WIND("wind", Style.WIND, 0xFFFFFF, 0xEEF3F8, 0xC8D6E4, 0xDDE6EE),
+    /** Mixed: each bolt is purple or orange. Own palette is the blend, used for the HUD and screen tint. */
+    PURPLE_ORANGE("purple_orange", Style.ELECTRIC, 0xF8C69F, 0xD7537F, 0xB11569, 0xCF5D85, "purple", "orange"),
+    /** Mixed: each bolt is purple or red. */
+    PURPLE_RED("purple_red", Style.ELECTRIC, 0xF8D9E5, 0xD7368B, 0x960069, 0xC43486, "purple", "red");
 
     /** Extra signature effects a speedster type can have. */
     public enum Trait {
@@ -68,12 +71,26 @@ public enum LightningColor implements StringRepresentable {
     /** Colour used by the HUD gauge and particles. */
     public final int ui;
     private final java.util.Set<Trait> traits;
+    /** For mixed colours: names of the palettes each bolt randomly picks from (null for single colours). */
+    private final String[] mix;
 
     LightningColor(String name, Style style, int core, int mid, int glow, int ui) {
         this(name, style, core, mid, glow, ui, new Trait[0]);
     }
 
+    LightningColor(String name, Style style, int core, int mid, int glow, int ui, String mixA, String mixB) {
+        this.name = name;
+        this.style = style;
+        this.core = core;
+        this.mid = mid;
+        this.glow = glow;
+        this.ui = ui;
+        this.traits = java.util.EnumSet.noneOf(Trait.class);
+        this.mix = new String[]{mixA, mixB};
+    }
+
     LightningColor(String name, Style style, int core, int mid, int glow, int ui, Trait... traits) {
+        this.mix = null;
         this.name = name;
         this.style = style;
         this.core = core;
@@ -81,6 +98,12 @@ public enum LightningColor implements StringRepresentable {
         this.glow = glow;
         this.ui = ui;
         this.traits = traits.length == 0 ? java.util.EnumSet.noneOf(Trait.class) : java.util.EnumSet.copyOf(java.util.List.of(traits));
+    }
+
+    /** The palette to draw one bolt with: itself, or for mixed colours a random one of its components. */
+    public LightningColor boltColor(net.minecraft.util.RandomSource random) {
+        if (mix == null) return this;
+        return byName(mix[random.nextInt(mix.length)]);
     }
 
     public boolean has(Trait trait) {

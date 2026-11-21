@@ -85,6 +85,11 @@ public final class SpeedPowerHandler {
         set(player, player.getData(ModAttachments.SPEED).withColor(color));
     }
 
+    /** Admin/testing: set a speedster's selected level (capped by the server's max level). */
+    public static void setLevel(ServerPlayer player, int level) {
+        set(player, player.getData(ModAttachments.SPEED).withLevel(Math.max(1, Math.min(SpeedLevels.maxLevel(), level))));
+    }
+
     /** Admin/testing: remove a player's speed powers entirely. */
     public static void revoke(ServerPlayer player) {
         set(player, player.getData(ModAttachments.SPEED).withSpeedster(false));

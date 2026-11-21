@@ -116,6 +116,7 @@ public final class SpeedFxManager {
         fx.lastStep = raw;
         fx.speed = Mth.lerp(0.5, fx.speed, raw);
         fx.moving = fx.speed > 0.12;
+        fx.insideBlocks = !level.noCollision(player, player.getBoundingBox().deflate(0.05));
 
         // --- state transitions
         SpeedData previous = fx.lastState;
@@ -264,7 +265,8 @@ public final class SpeedFxManager {
         float width = wind ? 0.05f + RANDOM.nextFloat() * 0.05f : 0.022f + RANDOM.nextFloat() * 0.018f + levelFactor * 0.015f;
         int life = wind ? 6 + RANDOM.nextInt(6) : 4 + RANDOM.nextInt(4);
         long seed = RANDOM.nextLong();
-        BOLTS.add(new LightningBolt(pts, width, life, -1, player.getId(), color, seed));
+        LightningColor palette = color.boltColor(RANDOM);
+        BOLTS.add(new LightningBolt(pts, width, life, -1, player.getId(), palette, seed));
 
         // Occasional forks peel off the main channel, angled backwards.
         if (!wind && RANDOM.nextFloat() < 0.45f && pts.length > 4) {
@@ -272,7 +274,7 @@ public final class SpeedFxManager {
             Vec3 dir = LightningBolt.randomUnit(RANDOM).add(fx.direction.scale(-1.2)).normalize();
             Vec3 to = from.add(dir.scale(0.4 + RANDOM.nextDouble() * 0.9));
             BOLTS.add(new LightningBolt(LightningBolt.jagged(List.of(from, to), RANDOM, 0.35f, 2),
-                    width * 0.6f, Math.max(2, life - 1), -1, player.getId(), color, seed * 31));
+                    width * 0.6f, Math.max(2, life - 1), -1, player.getId(), palette, seed * 31));
         }
     }
 
@@ -337,7 +339,8 @@ public final class SpeedFxManager {
      */
     private static void spawnBodyArc(Player player, SpeedsterFx fx, LightningColor color, boolean firstPerson,
                                      float minLen, float maxLen, int life) {
-        if (!color.isElectric()) return;
+        // Lightning crackling over the body is blue's signature (Velocity 9); other colours only leave a trail.
+        if (!color.has(LightningColor.Trait.UNSTABLE_CRACKLE)) return;
         double maxHeight = firstPerson ? 1.0 : 1.8;
         Vec3 start = new Vec3((RANDOM.nextDouble() - 0.5) * 0.7, RANDOM.nextDouble() * maxHeight, (RANDOM.nextDouble() - 0.5) * 0.7);
         Vec3 dir = LightningBolt.randomUnit(RANDOM);
@@ -352,7 +355,8 @@ public final class SpeedFxManager {
         if (firstPerson) end = new Vec3(end.x, Math.min(end.y, 1.1), end.z);
         Vec3 mid = start.add(end).scale(0.5).add(LightningBolt.randomUnit(RANDOM).scale(0.15));
         Vec3[] pts = LightningBolt.jagged(List.of(start, mid, end), RANDOM, 0.3f, 2);
-        BOLTS.add(new LightningBolt(pts, 0.014f + RANDOM.nextFloat() * 0.012f, life, player.getId(), player.getId(), color, RANDOM.nextLong()));
+        BOLTS.add(new LightningBolt(pts, 0.014f + RANDOM.nextFloat() * 0.012f, life, player.getId(), player.getId(),
+                color.boltColor(RANDOM), RANDOM.nextLong()));
     }
 
 

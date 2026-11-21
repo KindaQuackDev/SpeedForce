@@ -15,6 +15,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTest;
@@ -184,6 +187,63 @@ public final class SpeedForceGameTests {
         SpeedPowerHandler.toggleAbility(player, SpeedAbility.VIBRATION);
         helper.assertFalse(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Second toggle should disable it");
         outsider.discard();
+        player.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void vibratingSpeedstersPhaseThroughWallsButNotFloors(GameTestHelper helper) {
+        // A 1-thick stone wall across +X at x=3, and a floor under the whole lane.
+        for (int x = 0; x <= 6; x++) helper.setBlock(new BlockPos(x, 0, 1), Blocks.STONE.defaultBlockState());
+        for (int y = 1; y <= 3; y++) {
+            for (int z = 0; z <= 2; z++) helper.setBlock(new BlockPos(3, y, z), Blocks.STONE.defaultBlockState());
+        }
+        Vec3 start = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+
+        ServerPlayer blocked = playerWithEffects(helper, 0);
+        SpeedPowerHandler.grantPowers(blocked, LightningColor.WHITE);      // powered, but Vibration off
+        blocked.setPos(start.x, start.y, start.z);
+        blocked.move(MoverType.SELF, new Vec3(4, 0, 0));
+        helper.assertTrue(blocked.getX() < start.x + 1.5,
+                "Without Vibration the wall must stop the player; moved to x+" + (blocked.getX() - start.x));
+
+        ServerPlayer phaser = playerWithEffects(helper, 0);
+        SpeedPowerHandler.grantPowers(phaser, LightningColor.WHITE);
+        SpeedPowerHandler.toggleAbility(phaser, SpeedAbility.VIBRATION);
+        phaser.setPos(start.x, start.y, start.z);
+        phaser.move(MoverType.SELF, new Vec3(4, 0, 0));
+        helper.assertTrue(Math.abs(phaser.getX() - (start.x + 4)) < 1.0E-6,
+                "Vibrating speedster should phase through the wall; moved to x+" + (phaser.getX() - start.x));
+        phaser.move(MoverType.SELF, new Vec3(0, -2, 0));
+        helper.assertTrue(Math.abs(phaser.getY() - start.y) < 1.0E-6,
+                "Phasing must not go through floors; y changed by " + (phaser.getY() - start.y));
+        blocked.discard();
+        phaser.discard();
+        helper.succeed();
+    }
+
+    /** Runs a command as {@code player} with operator permission; returns false if it was refused. */
+    private static boolean runAs(ServerPlayer player, String command) {
+        try {
+            player.server.getCommands().getDispatcher().execute(command, player.createCommandSourceStack().withPermission(2));
+            return true;
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return false;
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void giveCommandOnlyTargetsOnePlayerOrSelf(GameTestHelper helper) {
+        ServerPlayer player = playerWithEffects(helper, 0);
+        for (String selector : List.of("@a", "@e", "@p", "@r", "@a[limit=1]", "@e[type=player,limit=1]", "@s[distance=..5]")) {
+            helper.assertFalse(runAs(player, "speedforce give " + selector), "give must refuse " + selector);
+            helper.assertFalse(SpeedStates.get(player).speedster(), selector + " must not grant powers");
+        }
+        helper.assertTrue(runAs(player, "speedforce give @s purple_red"), "give @s should work");
+        SpeedData data = SpeedStates.get(player);
+        helper.assertTrue(data.speedster() && data.active(), "give should grant and power up");
+        helper.assertTrue(data.color() == LightningColor.PURPLE_RED, "give should use the requested colour");
+        helper.assertFalse(runAs(player, "speedforce give @s"), "give should refuse an existing speedster");
         player.discard();
         helper.succeed();
     }

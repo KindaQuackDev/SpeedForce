@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -39,6 +40,8 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  */
 public final class SpeedsterTraitsRenderer {
     private static final ResourceLocation RED_EYES = SpeedForce.id("textures/entity/red_eyes.png");
+    /** Eye pixels plus a dim halo ring, drawn only in the additive emissive pass so the red seems to light the face. */
+    private static final ResourceLocation RED_EYES_GLOW = SpeedForce.id("textures/entity/red_eyes_glow.png");
     private static final RandomSource JITTER = RandomSource.create();
     /** Jitter amplitude in blocks at intensity 1.0 (scaled by the client "vibrationIntensity" option). */
     private static final float BODY_JITTER = 0.07f;
@@ -60,7 +63,8 @@ public final class SpeedsterTraitsRenderer {
         SpeedData data = SpeedStates.get(player);
         if (!data.active() || !data.has(SpeedAbility.VIBRATION)) return false;
         SpeedsterFx fx = SpeedFxManager.get(player.getId());
-        return fx == null || !fx.moving;
+        // Also while phasing through a wall, even when moving.
+        return fx == null || !fx.moving || fx.insideBlocks;
     }
 
     // ------------------------------------------------------------------ glowing eyes
@@ -89,8 +93,12 @@ public final class SpeedsterTraitsRenderer {
             // 2) the emissive "eyes" pass (as spiders/endermen use) on top for the glow.
             VertexConsumer solid = buffers.getBuffer(RenderType.entityCutoutNoCull(RED_EYES));
             getParentModel().renderToBuffer(poseStack, solid, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            VertexConsumer glow = buffers.getBuffer(RenderType.eyes(RED_EYES));
-            getParentModel().renderToBuffer(poseStack, glow, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            // Glow: additive halo that gently pulses, so the eyes look lit rather than painted on.
+            float pulse = 0.78f + 0.22f * Mth.sin(ageInTicks * 0.25f);
+            int c = Mth.clamp((int) (pulse * 255), 0, 255);
+            int tint = 0xFF000000 | (c << 16) | (c << 8) | c;
+            VertexConsumer glow = buffers.getBuffer(RenderType.eyes(RED_EYES_GLOW));
+            getParentModel().renderToBuffer(poseStack, glow, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
         }
     }
 

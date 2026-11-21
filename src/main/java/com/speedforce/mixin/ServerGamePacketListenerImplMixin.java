@@ -8,7 +8,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import com.speedforce.power.SpeedsterAbilities;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.phys.AABB;
+import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 /**
@@ -21,6 +27,13 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 public abstract class ServerGamePacketListenerImplMixin {
     @Shadow
     public ServerPlayer player;
+
+    /** Don't snap a phasing speedster back for moving into blocks. */
+    @Inject(method = "isPlayerCollidingWithAnythingNew", at = @At("HEAD"), cancellable = true)
+    private void speedforce$allowPhasing(LevelReader level, AABB box, double x, double y, double z,
+                                         CallbackInfoReturnable<Boolean> cir) {
+        if (SpeedsterAbilities.canPhase(player)) cir.setReturnValue(false);
+    }
 
     @ModifyConstant(method = "handleMovePlayer", constant = @Constant(floatValue = 100.0F), require = 0)
     private float speedforce$relaxSpeedCheck(float original) {

@@ -94,5 +94,11 @@
   "message.speedforce.ability.on": "%s: on",
   "message.speedforce.ability.off": "%s: off",
   "speedforce.configuration.vibrationIntensity": "Vibration Intensity",
-  "speedforce.configuration.vibrationIntensity.tooltip": "How strongly vibrating speedsters shake (body and first-person hands). 1 is the default, 0 hides the shake."
+  "speedforce.configuration.vibrationIntensity.tooltip": "How strongly vibrating speedsters shake (body and first-person hands). 1 is the default, 0 hides the shake.",
+  "speedforce.color.purple_orange": "Purple & Orange",
+  "speedforce.color.purple_red": "Purple & Red",
+  "commands.speedforce.level.success": "Set speed level to %s for %s player(s)",
+  "commands.speedforce.give.success": "Gave speed powers to %s (%s lightning)",
+  "commands.speedforce.give.already": "%s already has speed powers",
+  "commands.speedforce.give.selector": "Only a single player name or @s can be given speed powers, not %s"
 }

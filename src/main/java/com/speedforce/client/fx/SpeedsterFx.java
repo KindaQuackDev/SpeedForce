@@ -20,6 +20,8 @@ public final class SpeedsterFx {
     /** Smoothed speed in blocks per tick. */
     public double speed;
     public boolean moving;
+    /** Body currently overlaps blocks (phasing through a wall). */
+    public boolean insideBlocks;
     /** Horizontal unit direction of travel (last meaningful one). */
     public Vec3 direction = new Vec3(0, 0, 1);
     public SpeedData lastState;

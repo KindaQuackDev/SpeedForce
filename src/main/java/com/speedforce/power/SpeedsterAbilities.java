@@ -14,5 +14,15 @@ public final class SpeedsterAbilities {
         return SpeedMotion.of(player).metersPerSecond() >= minSpeed;
     }
 
+    /**
+     * Phasing (currently part of the Vibration ability): while powered up with Vibration on, a speedster passes
+     * horizontally through blocks. Floors and ceilings still stop them.
+     */
+    public static boolean canPhase(Player player) {
+        if (player.isSpectator()) return false;
+        SpeedData data = SpeedStates.get(player);
+        return data.active() && data.has(SpeedAbility.VIBRATION);
+    }
+
     private SpeedsterAbilities() {}
 }
