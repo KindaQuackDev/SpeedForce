@@ -22,6 +22,8 @@ public final class SpeedsterFx {
     public boolean moving;
     /** Body currently overlaps blocks (phasing through a wall). */
     public boolean insideBlocks;
+    /** Shaking this tick: phasing through blocks, or (red) the idle vibration visual while standing still. */
+    public boolean vibrating;
     /** Horizontal unit direction of travel (last meaningful one). */
     public Vec3 direction = new Vec3(0, 0, 1);
     public SpeedData lastState;

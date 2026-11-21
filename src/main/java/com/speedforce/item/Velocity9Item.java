@@ -1,8 +1,6 @@
 package com.speedforce.item;
 
-import com.speedforce.power.LightningColor;
-import com.speedforce.power.SpeedPowerHandler;
-import com.speedforce.power.SpeedStates;
+import com.speedforce.power.Velocity9Handler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -24,9 +22,10 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /**
- * Velocity 9: a vial of vivid red serum, drunk like a potion (hold to drink, drinking sound and animation, leaves an
- * empty glass bottle). Costs a quarter of your max health; if you are already connected to the Speed Force, it turns
- * your lightning blue.
+ * Velocity 9: a vial of vivid red serum, brewed from a Potion of Swiftness II and an echo shard, and drunk like a potion
+ * (hold to drink, drinking sound and animation, leaves an empty glass bottle). A speedster's lightning turns blue;
+ * anyone else borrows the Speed Force for five minutes per vial. Every dose hurts more than the last; see
+ * {@link Velocity9Handler}.
  */
 public class Velocity9Item extends Item {
     private static final int DRINK_TICKS = 32;
@@ -55,17 +54,7 @@ public class Velocity9Item extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
             player.serverLevel().sendParticles(SERUM, player.getX(), player.getY(0.6), player.getZ(), 25, 0.35, 0.5, 0.35, 0.0);
-            // The serum is hard on the body: a quarter of max health, every dose.
-            player.hurt(player.damageSources().magic(), player.getMaxHealth() / 4f);
-
-            if (SpeedStates.get(player).speedster()) {
-                SpeedPowerHandler.setColor(player, LightningColor.BLUE);
-                player.displayClientMessage(Component.translatable("message.speedforce.velocity9.blue")
-                        .withStyle(ChatFormatting.BLUE), true);
-            } else {
-                player.displayClientMessage(Component.translatable("message.speedforce.velocity9.nothing")
-                        .withStyle(ChatFormatting.GRAY), true);
-            }
+            Velocity9Handler.drink(player);
         }
         entity.gameEvent(GameEvent.DRINK);
 

@@ -33,9 +33,10 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  * Per-speedster body traits ({@link LightningColor.Trait}) while powered up:
  * <ul>
  *   <li>{@code GLOWING_EYES}: emissive red eyes drawn on the face and hat layer (visible in the dark);</li>
- *   <li>the {@link SpeedAbility#VIBRATION} ability (any colour): while standing still, the body jitters by a fresh tiny offset every frame (a rapid
- *       blur, with a humming loop played by {@link SpeedFxManager}); the local player's first-person hands shake
- *       too. Stops while running so it never fights the running effects.</li>
+ *   <li>vibration: the body jitters by a fresh tiny offset every frame (a rapid blur, with a humming loop played by
+ *       {@link SpeedFxManager}) and the local player's first-person hands shake too. Any speedster vibrates while
+ *       phasing through blocks; {@code IDLE_VIBRATION} colours (red) also while standing still, unless the
+ *       {@link SpeedAbility#VIBRATION} toggle is off.</li>
  * </ul>
  */
 public final class SpeedsterTraitsRenderer {
@@ -55,16 +56,11 @@ public final class SpeedsterTraitsRenderer {
         return data.active() && data.color().has(trait);
     }
 
-    /**
-     * The VIBRATION ability (any lightning colour) shows only while powered up and standing still, so it never fights
-     * the running effects.
-     */
+    /** Decided once per tick by {@link SpeedFxManager} (phasing through blocks, or red idle vibration). */
     private static boolean vibrating(Player player) {
-        SpeedData data = SpeedStates.get(player);
-        if (!data.active() || !data.has(SpeedAbility.VIBRATION)) return false;
+        if (!SpeedStates.get(player).active()) return false;
         SpeedsterFx fx = SpeedFxManager.get(player.getId());
-        // Also while phasing through a wall, even when moving.
-        return fx == null || !fx.moving || fx.insideBlocks;
+        return fx != null && fx.vibrating;
     }
 
     // ------------------------------------------------------------------ glowing eyes

@@ -79,8 +79,8 @@ public final class SpeedLoopSound extends AbstractTickableSoundInstance {
         float targetVolume;
         float targetPitch;
         if (kind == Kind.VIBRATION) {
-            // Only while standing still: fades out as soon as the speedster starts running.
-            targetVolume = fx.isActive() && (!fx.moving || fx.insideBlocks) ? 0.9f : 0f;
+            // Follows the vibration visual: phasing through blocks, or red standing still.
+            targetVolume = fx.isActive() && fx.vibrating ? 0.9f : 0f;
             targetPitch = 1.0f;
         } else if (kind == Kind.WIND) {
             targetVolume = Mth.clamp((speed - 0.15f) / 0.6f, 0f, 1f) * 0.85f;

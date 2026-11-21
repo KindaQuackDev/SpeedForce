@@ -159,13 +159,16 @@ public final class SpeedForceGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 120)
-    public static void velocity9WithoutSpeedForceOnlyHurts(GameTestHelper helper) {
+    public static void velocity9WithoutSpeedForceGrantsTemporaryPowers(GameTestHelper helper) {
         ServerPlayer player = playerWithEffects(helper, 0);
         helper.runAfterDelay(AFTER_SPAWN_PROTECTION, () -> {
             float damage = inject(helper, player);
             helper.assertTrue(Math.abs(damage - player.getMaxHealth() / 4f) < 0.01f,
                     "Expected " + player.getMaxHealth() / 4f + " damage, took " + damage);
-            helper.assertFalse(SpeedStates.get(player).speedster(), "Velocity 9 alone must not grant the Speed Force");
+            SpeedData data = SpeedStates.get(player);
+            helper.assertTrue(data.speedster() && data.active(), "Velocity 9 should lend the Speed Force");
+            helper.assertTrue(data.color() == LightningColor.BLUE, "Borrowed powers come with blue lightning");
+            helper.assertTrue(com.speedforce.power.Velocity9Handler.isTemporary(player), "Borrowed powers are temporary");
             player.discard();
             helper.succeed();
         });
@@ -174,25 +177,39 @@ public final class SpeedForceGameTests {
     // ------------------------------------------------------------------ abilities
 
     @GameTest(template = "empty")
-    public static void vibrationAbilityTogglesForSpeedstersOnly(GameTestHelper helper) {
+    public static void idleVibrationStartsOnAndToggles(GameTestHelper helper) {
         ServerPlayer outsider = playerWithEffects(helper, 0);
+        int before = SpeedStates.get(outsider).abilities();
         SpeedPowerHandler.toggleAbility(outsider, SpeedAbility.VIBRATION);
-        helper.assertFalse(SpeedStates.get(outsider).has(SpeedAbility.VIBRATION), "Non-speedsters must not get abilities");
+        helper.assertTrue(SpeedStates.get(outsider).abilities() == before, "Non-speedsters can't toggle abilities");
 
         ServerPlayer player = playerWithEffects(helper, 0);
-        SpeedPowerHandler.grantPowers(player, LightningColor.WHITE);
-        helper.assertFalse(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Vibration should start off");
+        SpeedPowerHandler.grantPowers(player, LightningColor.RED);
+        helper.assertTrue(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Idle vibration should start on");
         SpeedPowerHandler.toggleAbility(player, SpeedAbility.VIBRATION);
-        helper.assertTrue(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "First toggle should enable vibration");
+        helper.assertFalse(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "First toggle should turn it off");
         SpeedPowerHandler.toggleAbility(player, SpeedAbility.VIBRATION);
-        helper.assertFalse(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Second toggle should disable it");
+        helper.assertTrue(SpeedStates.get(player).has(SpeedAbility.VIBRATION), "Second toggle should turn it back on");
         outsider.discard();
         player.discard();
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public static void vibratingSpeedstersPhaseThroughWallsButNotFloors(GameTestHelper helper) {
+    @GameTest(template = "empty")
+    public static void colourTraits(GameTestHelper helper) {
+        helper.assertTrue(LightningColor.RED.has(LightningColor.Trait.IDLE_VIBRATION), "Red vibrates while idle");
+        helper.assertTrue(LightningColor.RED.has(LightningColor.Trait.GLOWING_EYES), "Red has glowing eyes");
+        helper.assertTrue(LightningColor.PURPLE_RED.has(LightningColor.Trait.GLOWING_EYES), "Purple & red has glowing eyes");
+        for (LightningColor color : LightningColor.values()) {
+            if (color != LightningColor.RED) {
+                helper.assertFalse(color.has(LightningColor.Trait.IDLE_VIBRATION), color + " must not vibrate while idle");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "lane", timeoutTicks = 40)
+    public static void holdingPhaseGoesThroughWallsButNotFloors(GameTestHelper helper) {
         // A 1-thick stone wall across +X at x=3, and a floor under the whole lane.
         for (int x = 0; x <= 6; x++) helper.setBlock(new BlockPos(x, 0, 1), Blocks.STONE.defaultBlockState());
         for (int y = 1; y <= 3; y++) {
@@ -201,24 +218,88 @@ public final class SpeedForceGameTests {
         Vec3 start = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
 
         ServerPlayer blocked = playerWithEffects(helper, 0);
-        SpeedPowerHandler.grantPowers(blocked, LightningColor.WHITE);      // powered, but Vibration off
+        SpeedPowerHandler.grantPowers(blocked, LightningColor.RED);         // powered, idle vibration on, not holding
         blocked.setPos(start.x, start.y, start.z);
         blocked.move(MoverType.SELF, new Vec3(4, 0, 0));
         helper.assertTrue(blocked.getX() < start.x + 1.5,
-                "Without Vibration the wall must stop the player; moved to x+" + (blocked.getX() - start.x));
+                "Without holding phase the wall must stop the player; moved to x+" + (blocked.getX() - start.x));
 
         ServerPlayer phaser = playerWithEffects(helper, 0);
         SpeedPowerHandler.grantPowers(phaser, LightningColor.WHITE);
-        SpeedPowerHandler.toggleAbility(phaser, SpeedAbility.VIBRATION);
+        SpeedPowerHandler.setPhasing(phaser, true);
         phaser.setPos(start.x, start.y, start.z);
         phaser.move(MoverType.SELF, new Vec3(4, 0, 0));
         helper.assertTrue(Math.abs(phaser.getX() - (start.x + 4)) < 1.0E-6,
-                "Vibrating speedster should phase through the wall; moved to x+" + (phaser.getX() - start.x));
+                "Holding phase should go through the wall; moved to x+" + (phaser.getX() - start.x));
         phaser.move(MoverType.SELF, new Vec3(0, -2, 0));
         helper.assertTrue(Math.abs(phaser.getY() - start.y) < 1.0E-6,
                 "Phasing must not go through floors; y changed by " + (phaser.getY() - start.y));
         blocked.discard();
         phaser.discard();
+        helper.succeed();
+    }
+
+    /**
+     * Regression: a dip before a wall (dirt path) and a gap under the wall used to drop a phasing speedster into the
+     * ground, where they kept running inside the floor. They must come out on the far side at floor height.
+     */
+    @GameTest(template = "lane", timeoutTicks = 40)
+    public static void phasingNeverSinksIntoTheFloor(GameTestHelper helper) {
+        for (int x = 0; x <= 12; x++) {
+            for (int z = 0; z <= 2; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE.defaultBlockState());
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE.defaultBlockState());
+            }
+        }
+        for (int z = 0; z <= 2; z++) {
+            helper.setBlock(new BlockPos(6, 1, z), Blocks.DIRT_PATH.defaultBlockState());   // 1/16 dip before the wall
+            helper.setBlock(new BlockPos(7, 1, z), Blocks.AIR.defaultBlockState());         // gap under the wall
+            for (int y = 2; y <= 4; y++) helper.setBlock(new BlockPos(7, y, z), Blocks.STONE.defaultBlockState());
+        }
+        Vec3 start = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+        ServerPlayer player = playerWithEffects(helper, 0);
+        SpeedPowerHandler.grantPowers(player, LightningColor.BLUE);
+        SpeedPowerHandler.setPhasing(player, true);
+        player.setPos(start.x, start.y, start.z);
+
+        double lowest = start.y;
+        StringBuilder trace = new StringBuilder();
+        for (int i = 0; i < 20; i++) {
+            player.move(MoverType.SELF, new Vec3(0.5, -0.08, 0));
+            lowest = Math.min(lowest, player.getY());
+            trace.append(String.format(" [%.2f %.4f]", player.getX() - start.x, player.getY() - start.y));
+        }
+        helper.assertTrue(Math.abs(player.getX() - (start.x + 10)) < 1.0E-6,
+                "Should have phased through to x+10, got x+" + (player.getX() - start.x));
+        helper.assertTrue(lowest >= start.y - 0.0625 - 1.0E-6,
+                "Sank into the floor while phasing: lowest y was " + (lowest - start.y) + " below the floor");
+        helper.assertTrue(Math.abs(player.getY() - start.y) < 1.0E-6,
+                "Should end back on the floor, y off by " + (player.getY() - start.y) + trace);
+        player.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "lane", timeoutTicks = 40)
+    public static void releasingPhaseInsideAWallKeepsPhasingUntilClear(GameTestHelper helper) {
+        for (int x = 0; x <= 8; x++) helper.setBlock(new BlockPos(x, 0, 1), Blocks.STONE.defaultBlockState());
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 1; y <= 3; y++) {
+                for (int z = 0; z <= 2; z++) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState());
+            }
+        }
+        Vec3 start = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+        ServerPlayer player = playerWithEffects(helper, 0);
+        SpeedPowerHandler.grantPowers(player, LightningColor.YELLOW);
+        SpeedPowerHandler.setPhasing(player, true);
+        player.setPos(start.x, start.y, start.z);
+        player.move(MoverType.SELF, new Vec3(2.5, 0, 0));                 // middle of the 3-thick wall
+        SpeedPowerHandler.setPhasing(player, false);
+        helper.assertTrue(com.speedforce.power.SpeedsterAbilities.canPhase(player), "Still phasing inside the wall");
+        helper.assertFalse(player.isInWall(), "No suffocation while phasing");
+        player.move(MoverType.SELF, new Vec3(3, 0, 0));                   // out the far side
+        helper.assertTrue(Math.abs(player.getX() - (start.x + 5.5)) < 1.0E-6, "Should get out of the wall");
+        helper.assertFalse(com.speedforce.power.SpeedsterAbilities.canPhase(player), "Phasing ends once clear");
+        player.discard();
         helper.succeed();
     }
 
@@ -254,6 +335,11 @@ public final class SpeedForceGameTests {
         var json = SpeedData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow();
         SpeedData loaded = SpeedData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
         helper.assertTrue(loaded.equals(data), "Round trip changed the data: " + json + " -> " + loaded);
+        // Idle vibration defaults on, so switching it off must survive a save too.
+        SpeedData off = data.withAbility(SpeedAbility.VIBRATION, false);
+        var offJson = SpeedData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, off).getOrThrow();
+        SpeedData offLoaded = SpeedData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, offJson).getOrThrow();
+        helper.assertFalse(offLoaded.has(SpeedAbility.VIBRATION), "Idle vibration off was lost on load: " + offJson);
         helper.succeed();
     }
 

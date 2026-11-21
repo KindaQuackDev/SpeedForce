@@ -2,6 +2,7 @@ package com.speedforce.power;
 
 import com.speedforce.SpeedForce;
 import com.speedforce.config.SpeedForceConfig;
+import com.speedforce.network.PhaseStatePayload;
 import com.speedforce.network.SpeedStatePayload;
 import com.speedforce.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
@@ -29,7 +30,7 @@ public final class SpeedPowerHandler {
     private static final ResourceLocation SAFE_FALL_ID = SpeedForce.id("speedster_safe_fall");
     private static final ResourceLocation ATTACK_ID = SpeedForce.id("speedster_attack_speed");
 
-    public enum Action { TOGGLE, SPEED_UP, SPEED_DOWN, TOGGLE_ABILITY }
+    public enum Action { TOGGLE, SPEED_UP, SPEED_DOWN, TOGGLE_ABILITY, PHASE }
 
     /** Players within this distance get state updates immediately (beyond the max entity tracking range of 512). */
     private static final double SYNC_RANGE_SQ = 520.0 * 520.0;
@@ -53,6 +54,24 @@ public final class SpeedPowerHandler {
                 SpeedAbility ability = SpeedAbility.byId(arg);
                 if (ability != null) toggleAbility(player, ability);
             }
+            case PHASE -> setPhasing(player, arg != 0);
+        }
+    }
+
+    /**
+     * The phase key was pressed or released. Held state is transient (never saved) and only matters while powered up;
+     * it is relayed to everyone near the player so they see the vibration.
+     */
+    public static void setPhasing(ServerPlayer player, boolean held) {
+        SpeedMotion motion = SpeedMotion.of(player);
+        if (motion.phaseHeld == held) return;
+        motion.phaseHeld = held;
+        PhaseStatePayload payload = new PhaseStatePayload(player.getId(), held);
+        for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
+            if (other != player && other.level() == player.level() && other.distanceToSqr(player) < SYNC_RANGE_SQ
+                    && other.connection != null && other.connection.hasChannel(payload)) {
+                PacketDistributor.sendToPlayer(other, payload);
+            }
         }
     }
 
@@ -71,11 +90,12 @@ public final class SpeedPowerHandler {
 
     /**
      * Permanently bond the player to the Speed Force with the given lightning colour (the colour marks how they got
-     * their speed) and power them up. Returns false if they already were a speedster.
+     * their speed) and power them up. Returns false if they already were a permanent speedster.
      */
     public static boolean grantPowers(ServerPlayer player, LightningColor color) {
         SpeedData data = player.getData(ModAttachments.SPEED);
-        if (data.speedster()) return false;
+        // Borrowed (Velocity 9) powers become permanent, with the new origin's colour.
+        if (data.speedster() && !Velocity9Handler.makePermanent(player)) return false;
         set(player, data.withSpeedster(true).withActive(true).withColor(color));
         return true;
     }
@@ -92,6 +112,7 @@ public final class SpeedPowerHandler {
 
     /** Admin/testing: remove a player's speed powers entirely. */
     public static void revoke(ServerPlayer player) {
+        Velocity9Handler.clearTemporary(player);
         set(player, player.getData(ModAttachments.SPEED).withSpeedster(false));
     }
 

@@ -15,8 +15,8 @@ public enum LightningColor implements StringRepresentable {
     WHITE("white", Style.ELECTRIC, 0xFFFFFF, 0xE6EFFF, 0x9FC2FF, 0xE6EFFF),
     /** Granted by being struck by lightning while under several potion effects. */
     YELLOW("yellow", Style.ELECTRIC, 0xFFFBE0, 0xFFE02E, 0xFFB000, 0xFFD21F),
-    /** Reverse-Flash style: glowing red eyes while powered up. */
-    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C, Trait.GLOWING_EYES),
+    /** Reverse-Flash style: glowing red eyes, and vibrates while standing still (toggleable visual). */
+    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C, Trait.GLOWING_EYES, Trait.IDLE_VIBRATION),
     /** Pure white, no tint at all. */
     PURE_WHITE("pure_white", Style.ELECTRIC, 0xFFFFFF, 0xFFFFFF, 0xDADADA, 0xFFFFFF),
     /** Black bolts with a white outline. */
@@ -28,15 +28,17 @@ public enum LightningColor implements StringRepresentable {
     WIND("wind", Style.WIND, 0xFFFFFF, 0xEEF3F8, 0xC8D6E4, 0xDDE6EE),
     /** Mixed: each bolt is purple or orange. Own palette is the blend, used for the HUD and screen tint. */
     PURPLE_ORANGE("purple_orange", Style.ELECTRIC, 0xF8C69F, 0xD7537F, 0xB11569, 0xCF5D85, "purple", "orange"),
-    /** Mixed: each bolt is purple or red. */
-    PURPLE_RED("purple_red", Style.ELECTRIC, 0xF8D9E5, 0xD7368B, 0x960069, 0xC43486, "purple", "red");
+    /** Mixed: each bolt is purple or red. Shares red's glowing eyes. */
+    PURPLE_RED("purple_red", Style.ELECTRIC, 0xF8D9E5, 0xD7368B, 0x960069, 0xC43486, "purple", "red", Trait.GLOWING_EYES);
 
     /** Extra signature effects a speedster type can have. */
     public enum Trait {
         /** Red glowing eyes while powered up. */
         GLOWING_EYES,
         /** Random, unstable bursts of crackling lightning over the body while powered up and standing still. */
-        UNSTABLE_CRACKLE
+        UNSTABLE_CRACKLE,
+        /** Vibrates while powered up and standing still (can be switched off with the idle-vibration toggle). */
+        IDLE_VIBRATION
     }
 
     /** How a colour is drawn. */
@@ -78,19 +80,16 @@ public enum LightningColor implements StringRepresentable {
         this(name, style, core, mid, glow, ui, new Trait[0]);
     }
 
-    LightningColor(String name, Style style, int core, int mid, int glow, int ui, String mixA, String mixB) {
-        this.name = name;
-        this.style = style;
-        this.core = core;
-        this.mid = mid;
-        this.glow = glow;
-        this.ui = ui;
-        this.traits = java.util.EnumSet.noneOf(Trait.class);
-        this.mix = new String[]{mixA, mixB};
+    LightningColor(String name, Style style, int core, int mid, int glow, int ui, Trait... traits) {
+        this(name, style, core, mid, glow, ui, (String[]) null, traits);
     }
 
-    LightningColor(String name, Style style, int core, int mid, int glow, int ui, Trait... traits) {
-        this.mix = null;
+    LightningColor(String name, Style style, int core, int mid, int glow, int ui, String mixA, String mixB, Trait... traits) {
+        this(name, style, core, mid, glow, ui, new String[]{mixA, mixB}, traits);
+    }
+
+    LightningColor(String name, Style style, int core, int mid, int glow, int ui, String[] mix, Trait... traits) {
+        this.mix = mix;
         this.name = name;
         this.style = style;
         this.core = core;

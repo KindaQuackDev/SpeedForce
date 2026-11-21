@@ -43,6 +43,7 @@ public final class SpeedForce {
 
         SpeedPowerHandler.registerEvents(NeoForge.EVENT_BUS);
         SpeedOrigins.registerEvents(NeoForge.EVENT_BUS);
+        com.speedforce.power.Velocity9Handler.registerEvents(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(SpeedForceCommand::register);
     }
 

@@ -3,6 +3,7 @@ package com.speedforce.item;
 import com.speedforce.power.LightningColor;
 import com.speedforce.power.SpeedPowerHandler;
 import com.speedforce.power.SpeedStates;
+import com.speedforce.power.Velocity9Handler;
 import com.speedforce.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +33,8 @@ public class PhilosophersStoneItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (SpeedStates.get(player).speedster()) {
+        // Powers borrowed from Velocity 9 don't count: the stone makes them permanent (server-side check).
+        if (SpeedStates.get(player).speedster() && !Velocity9Handler.isTemporary(player)) {
             if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable("message.speedforce.already_connected")
                         .withStyle(ChatFormatting.GOLD), true);

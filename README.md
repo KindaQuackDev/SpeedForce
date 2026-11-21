@@ -11,7 +11,8 @@ screen and sound effects. The stone's power is Savitar's: white lightning with a
 | **V** | Toggle super speed |
 | **G** | Speed level up (hold to sweep) |
 | **B** | Speed level down (hold to sweep) |
-| **H** | Toggle Vibration (ability, any lightning colour): vibrate while still and phase horizontally through walls |
+| **H** | Phase (hold, any lightning colour): pass horizontally through walls, vibrating while inside them. Floors and ceilings still stop you |
+| **J** | Toggle Idle Vibration (red only, on by default): vibrate while standing still |
 
 All keys are rebindable under *Controls → SpeedForce*.
 
@@ -22,14 +23,21 @@ All keys are rebindable under *Controls → SpeedForce*.
   shard, nether star, prismarine crystals and a heart of the sea.
 - **Struck by lightning** (yellow lightning): get hit by lightning while you have **at least 3 potion effects** active.
 
-**Velocity 9:** a blue serum syringe. Injecting it costs a quarter of your max health; if you already have the Speed
-Force, your lightning turns blue.
+**Velocity 9:** a drinkable vial of red serum. Brew it in a brewing stand from a **Potion of Swiftness II** (strong
+swiftness, not the plain or long one) and an **echo shard**. Drinking it:
+- if you already have the Speed Force for good, your lightning turns blue;
+- otherwise you get **temporary** speed powers with blue lightning, already powered up, for **5 minutes per vial**.
+  Another vial while they last adds 5 more minutes on top of what's left. When the time runs out the powers fade.
+  Gaining powers for real (Philosopher's Stone or lightning strike) while on Velocity 9 makes them permanent. Dying
+  ends temporary powers.
+- **every dose hurts more than the last:** a quarter of your max health plus half a heart for each earlier dose, with
+  or without powers, until it kills you. The count resets when you die.
 
 **Speed levels:** 44 fine-grained levels from 8 m/s up to **Mach 3** (1029 m/s): ~14% steps up to **Mach 1**
 (level 30, 343 m/s), then **Mach 2** (level 38) and **Mach 3** (level 44). Only the Mach levels have titles. Servers
 can cap the top level in `config/speedforce-common.toml`.
 
-While powered: step up full blocks, take reduced fall damage and attack faster. At **200 m/s or more** you run across
+While powered: step up full blocks, take reduced fall damage and attack faster. At **80 m/s or more** you run across
 water. Each Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
 
 At the highest levels you will outrun chunk loading; the world ahead catches up when you slow down.
@@ -46,7 +54,8 @@ re-testing the stone).
   faint blue tint (Savitar, from the Philosopher's Stone), yellow (lightning strike), blue (Velocity 9), orange,
   red, pure white, purple, black (dark bolts with a white
   outline), or wind (no lightning, just air streaks). Mixed colours (purple & orange, purple & red) alternate
-  bolt palettes. Red speedsters also get glowing red eyes; only blue speedsters have lightning crackling over their
+  bolt palettes. Red and purple & red speedsters get glowing red eyes, and red speedsters vibrate while standing
+  still (toggle with J); only blue speedsters have lightning crackling over their
   body (erratically, while standing still)
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns

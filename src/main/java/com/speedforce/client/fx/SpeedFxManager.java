@@ -7,6 +7,7 @@ import com.speedforce.power.LightningColor;
 import com.speedforce.power.SpeedAbility;
 import com.speedforce.power.SpeedData;
 import com.speedforce.power.SpeedLevels;
+import com.speedforce.power.SpeedMotion;
 import com.speedforce.power.SpeedStates;
 import com.speedforce.registry.ModSounds;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -117,6 +118,12 @@ public final class SpeedFxManager {
         fx.speed = Mth.lerp(0.5, fx.speed, raw);
         fx.moving = fx.speed > 0.12;
         fx.insideBlocks = !level.noCollision(player, player.getBoundingBox().deflate(0.05));
+        // Any colour vibrates while phasing through blocks; idle-vibration colours (red) also while standing still,
+        // unless the visual is toggled off.
+        SpeedMotion motion = SpeedMotion.of(player);
+        boolean phasing = fx.insideBlocks && (motion.phaseHeld || motion.phasingInside);
+        boolean idle = !fx.moving && data.color().has(LightningColor.Trait.IDLE_VIBRATION) && data.has(SpeedAbility.VIBRATION);
+        fx.vibrating = data.active() && (phasing || idle);
 
         // --- state transitions
         SpeedData previous = fx.lastState;
@@ -380,7 +387,7 @@ public final class SpeedFxManager {
             fx.windLoop.fadeOut();
             fx.windLoop = null;
         }
-        boolean vibrates = fx.lastState != null && fx.lastState.has(SpeedAbility.VIBRATION);
+        boolean vibrates = fx.vibrating;
         if (!vibrates && fx.vibrationLoop != null) {
             fx.vibrationLoop.fadeOut();
             fx.vibrationLoop = null;

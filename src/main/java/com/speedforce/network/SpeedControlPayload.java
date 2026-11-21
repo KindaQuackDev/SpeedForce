@@ -9,7 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Client -> server: a control request (toggle speed, level up/down, toggle an ability). {@code arg} carries the
- * ability id for {@link SpeedPowerHandler.Action#TOGGLE_ABILITY}. The server validates everything.
+ * ability id for {@link SpeedPowerHandler.Action#TOGGLE_ABILITY}, and 1/0 (held/released) for
+ * {@link SpeedPowerHandler.Action#PHASE}. The server validates everything.
  */
 public record SpeedControlPayload(SpeedPowerHandler.Action action, int arg) implements CustomPacketPayload {
     public static final Type<SpeedControlPayload> TYPE = new Type<>(SpeedForce.id("control"));

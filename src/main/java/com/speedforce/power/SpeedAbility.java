@@ -7,7 +7,11 @@ import net.minecraft.network.chat.Component;
  * saved with the player and synced to everyone who can see them (sent as a bitmask, so only ever append).
  */
 public enum SpeedAbility {
-    /** Vibrate the body (molecular vibration) while powered up and standing still. */
+    /**
+     * Idle vibration visual for colours with {@link LightningColor.Trait#IDLE_VIBRATION} (red): the body vibrates
+     * while powered up and standing still. On by default. Phasing (hold the phase key) vibrates any speedster
+     * regardless of this toggle.
+     */
     VIBRATION("vibration");
 
     private final String name;
@@ -26,6 +30,11 @@ public enum SpeedAbility {
 
     public Component displayName() {
         return Component.translatable("speedforce.ability." + name);
+    }
+
+    /** Abilities that start switched on for new speedsters (and for saves that never stored the field). */
+    public static int defaults() {
+        return VIBRATION.bit();
     }
 
     public static SpeedAbility byId(int id) {

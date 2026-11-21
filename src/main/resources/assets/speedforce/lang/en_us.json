@@ -84,13 +84,15 @@
   "speedforce.color.pure_white": "Pure White",
   "item.speedforce.velocity_9": "Velocity 9",
   "item.speedforce.velocity_9.desc": "A vial of liquid speed. Hard on the body.",
-  "item.speedforce.velocity_9.use": "Drink: turns a speedster's lightning blue. Costs a quarter of your max health.",
+  "item.speedforce.velocity_9.use": "Drink: a speedster's lightning turns blue; anyone else borrows the Speed Force for 5 minutes (more vials add time). Costs a quarter of your max health, and every dose hurts more than the last.",
   "message.speedforce.velocity9.blue": "Velocity 9 burns through your veins. Your lightning turns blue.",
   "message.speedforce.velocity9.nothing": "The serum burns, but without the Speed Force it does nothing.",
+  "message.speedforce.velocity9.temporary": "Velocity 9 floods your veins. Borrowed speed and blue lightning for %s.",
+  "message.speedforce.velocity9.extended": "Another dose of Velocity 9. Borrowed speed left: %s.",
+  "message.speedforce.velocity9.faded": "The Velocity 9 wears off. Your borrowed speed fades.",
   "message.speedforce.granted_lightning": "The lightning and the chemicals in your blood ignite the Speed Force. %s toggles super speed, %s / %s shift your speed (hold to sweep).",
   "subtitles.speedforce.vibration": "Speedster vibrates",
-  "key.speedforce.ability.vibration": "Toggle Vibration",
-  "speedforce.ability.vibration": "Vibration",
+  "speedforce.ability.vibration": "Idle Vibration",
   "message.speedforce.ability.on": "%s: on",
   "message.speedforce.ability.off": "%s: off",
   "speedforce.configuration.vibrationIntensity": "Vibration Intensity",
@@ -100,5 +102,7 @@
   "commands.speedforce.level.success": "Set speed level to %s for %s player(s)",
   "commands.speedforce.give.success": "Gave speed powers to %s (%s lightning)",
   "commands.speedforce.give.already": "%s already has speed powers",
-  "commands.speedforce.give.selector": "Only a single player name or @s can be given speed powers, not %s"
+  "commands.speedforce.give.selector": "Only a single player name or @s can be given speed powers, not %s",
+  "key.speedforce.phase": "Phase (hold)",
+  "key.speedforce.ability.idle_vibration": "Toggle Idle Vibration"
 }

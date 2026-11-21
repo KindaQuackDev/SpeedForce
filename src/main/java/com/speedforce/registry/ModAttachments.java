@@ -20,5 +20,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<SpeedMotion>> MOTION = ATTACHMENTS.register("motion",
             () -> AttachmentType.builder(SpeedMotion::new).build());
 
+    /** Velocity 9 dose count and temporary-powers timer; saved, and reset by Velocity9Handler on death. */
+    public static final Supplier<AttachmentType<com.speedforce.power.Velocity9Data>> VELOCITY_9 = ATTACHMENTS.register("velocity_9",
+            () -> AttachmentType.builder(() -> com.speedforce.power.Velocity9Data.DEFAULT)
+                    .serialize(com.speedforce.power.Velocity9Data.CODEC).copyOnDeath().build());
+
     private ModAttachments() {}
 }

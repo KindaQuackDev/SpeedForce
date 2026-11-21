@@ -16,7 +16,7 @@ import java.util.List;
  * @param abilities bitmask of enabled {@link SpeedAbility toggleable abilities}
  */
 public record SpeedData(boolean speedster, boolean active, int level, LightningColor color, int abilities) {
-    public static final SpeedData DEFAULT = new SpeedData(false, false, 1, LightningColor.ORANGE, 0);
+    public static final SpeedData DEFAULT = new SpeedData(false, false, 1, LightningColor.ORANGE, SpeedAbility.defaults());
 
     /** Abilities are saved by name so their order can change without corrupting saves. */
     private static final Codec<Integer> ABILITIES_CODEC = Codec.STRING.listOf().xmap(names -> {
@@ -39,7 +39,7 @@ public record SpeedData(boolean speedster, boolean active, int level, LightningC
             Codec.BOOL.optionalFieldOf("active", false).forGetter(SpeedData::active),
             Codec.INT.optionalFieldOf("level", 1).forGetter(SpeedData::level),
             LightningColor.CODEC.optionalFieldOf("color", LightningColor.ORANGE).forGetter(SpeedData::color),
-            ABILITIES_CODEC.optionalFieldOf("abilities", 0).forGetter(SpeedData::abilities)
+            ABILITIES_CODEC.optionalFieldOf("abilities", SpeedAbility.defaults()).forGetter(SpeedData::abilities)
     ).apply(i, SpeedData::new));
 
     public SpeedData {

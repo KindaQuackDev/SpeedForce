@@ -19,6 +19,13 @@ public final class SpeedMotion {
     /** Smoothed speed in blocks per tick. */
     public double speed;
 
+    /** Phase key held (client: local key state; server: last value the client sent; other clients: replicated). */
+    public boolean phaseHeld;
+    /** Still inside blocks after phasing: keeps phasing (no suffocation, no push-out) until clear, even if released. */
+    public boolean phasingInside;
+    /** Feet height when the speedster last entered blocks: they can't sink below it while inside them. */
+    public double phaseLaneY = Double.NaN;
+
     public double metersPerSecond() {
         return speed * 20.0;
     }

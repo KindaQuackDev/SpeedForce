@@ -34,7 +34,7 @@ public final class SpeedForceConfig {
         HUNGER_AT_TOP = b.comment("Food exhaustion per tick while sprinting at the top level; scales down with level. 0 disables.")
                 .defineInRange("hungerAtTop", 0.06, 0.0, 1.0);
         WATER_RUNNING_MIN_SPEED = b.comment("Actual speed (m/s) needed to run across water. 0 disables water running.")
-                .defineInRange("waterRunningMinSpeed", 200.0, 0.0, 2000.0);
+                .defineInRange("waterRunningMinSpeed", 80.0, 0.0, 2000.0);
         RELAX_MOVEMENT_CHECK = b.comment("Stop the server's 'moved too quickly' check rubber-banding active speedsters (multiplayer).")
                 .define("relaxMovementCheck", true);
         b.pop();
