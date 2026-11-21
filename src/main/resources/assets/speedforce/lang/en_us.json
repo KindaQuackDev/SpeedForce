@@ -85,8 +85,8 @@
   "speedforce.color.wind": "Wind (no lightning)",
   "speedforce.color.pure_white": "Pure White",
   "item.speedforce.velocity_9": "Velocity 9",
-  "item.speedforce.velocity_9.desc": "Liquid speed. Hard on the body.",
-  "item.speedforce.velocity_9.use": "Inject: turns a speedster's lightning blue. Costs a quarter of your max health.",
+  "item.speedforce.velocity_9.desc": "A vial of liquid speed. Hard on the body.",
+  "item.speedforce.velocity_9.use": "Drink: turns a speedster's lightning blue. Costs a quarter of your max health.",
   "message.speedforce.velocity9.blue": "Velocity 9 burns through your veins. Your lightning turns blue.",
   "message.speedforce.velocity9.nothing": "The serum burns, but without the Speed Force it does nothing.",
   "message.speedforce.granted_lightning": "The lightning and the chemicals in your blood ignite the Speed Force. %s toggles super speed, %s / %s shift your speed (hold to sweep)."

@@ -127,10 +127,12 @@ public final class SpeedForceGameTests {
     // ------------------------------------------------------------------ Velocity 9
 
     private static float inject(GameTestHelper helper, ServerPlayer player) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.VELOCITY_9.get()));
+        ItemStack vial = new ItemStack(ModItems.VELOCITY_9.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, vial);
         float before = player.getHealth();
-        player.getItemInHand(InteractionHand.MAIN_HAND).use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(), "Velocity 9 should be consumed");
+        // Drunk like a potion: the effect lands when drinking finishes, leaving an empty bottle.
+        ItemStack left = vial.finishUsingItem(helper.getLevel(), player);
+        helper.assertTrue(left.is(Items.GLASS_BOTTLE), "Drinking Velocity 9 should leave a glass bottle, got " + left);
         return before - player.getHealth();
     }
 

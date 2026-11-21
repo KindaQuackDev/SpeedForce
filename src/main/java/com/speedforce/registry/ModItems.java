@@ -17,7 +17,7 @@ public final class ModItems {
 
     /** Velocity 9: blue serum; turns a speedster's lightning blue at the cost of a quarter of their max health. */
     public static final DeferredItem<Velocity9Item> VELOCITY_9 = ITEMS.register("velocity_9",
-            () -> new Velocity9Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+            () -> new Velocity9Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     private ModItems() {}
 }
