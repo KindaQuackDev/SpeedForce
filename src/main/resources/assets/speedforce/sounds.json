@@ -1,41 +1,99 @@
 {
   "activate": {
     "subtitle": "subtitles.speedforce.activate",
-    "sounds": [ { "name": "speedforce:activate", "attenuation_distance": 32 } ]
+    "sounds": [
+      {
+        "name": "speedforce:activate",
+        "attenuation_distance": 32
+      }
+    ]
   },
   "deactivate": {
     "subtitle": "subtitles.speedforce.deactivate",
-    "sounds": [ { "name": "speedforce:deactivate", "attenuation_distance": 24 } ]
+    "sounds": [
+      {
+        "name": "speedforce:deactivate",
+        "attenuation_distance": 24
+      }
+    ]
   },
   "level_up": {
     "subtitle": "subtitles.speedforce.level_up",
-    "sounds": [ { "name": "speedforce:level_up", "volume": 0.6 } ]
+    "sounds": [
+      {
+        "name": "speedforce:level_up",
+        "volume": 0.6
+      }
+    ]
   },
   "level_down": {
     "subtitle": "subtitles.speedforce.level_down",
-    "sounds": [ { "name": "speedforce:level_down", "volume": 0.6 } ]
+    "sounds": [
+      {
+        "name": "speedforce:level_down",
+        "volume": 0.6
+      }
+    ]
   },
   "run_loop": {
     "subtitle": "subtitles.speedforce.run_loop",
-    "sounds": [ { "name": "speedforce:run_loop", "attenuation_distance": 24 } ]
+    "sounds": [
+      {
+        "name": "speedforce:run_loop",
+        "attenuation_distance": 24
+      }
+    ]
   },
   "wind_loop": {
-    "sounds": [ { "name": "speedforce:wind_loop" } ]
+    "sounds": [
+      {
+        "name": "speedforce:wind_loop"
+      }
+    ]
   },
   "crackle": {
     "subtitle": "subtitles.speedforce.crackle",
     "sounds": [
-      { "name": "speedforce:crackle1", "attenuation_distance": 16 },
-      { "name": "speedforce:crackle2", "attenuation_distance": 16 },
-      { "name": "speedforce:crackle3", "attenuation_distance": 16 }
+      {
+        "name": "speedforce:crackle1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "speedforce:crackle2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "speedforce:crackle3",
+        "attenuation_distance": 16
+      }
     ]
   },
   "sonic_boom": {
     "subtitle": "subtitles.speedforce.sonic_boom",
-    "sounds": [ { "name": "speedforce:sonic_boom", "volume": 0.85, "attenuation_distance": 96 } ]
+    "sounds": [
+      {
+        "name": "speedforce:sonic_boom",
+        "volume": 0.85,
+        "attenuation_distance": 96
+      }
+    ]
   },
   "stone_hum": {
     "subtitle": "subtitles.speedforce.stone_hum",
-    "sounds": [ { "name": "speedforce:stone_hum", "volume": 0.6 } ]
+    "sounds": [
+      {
+        "name": "speedforce:stone_hum",
+        "volume": 0.6
+      }
+    ]
+  },
+  "vibration_loop": {
+    "subtitle": "subtitles.speedforce.vibration",
+    "sounds": [
+      {
+        "name": "speedforce:vibration_loop",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

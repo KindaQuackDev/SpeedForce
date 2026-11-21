@@ -29,6 +29,10 @@ public final class SpeedsterFx {
     public SpeedLoopSound runLoop;
     public SpeedLoopSound windLoop;
     public int idleTicks;
+    /** Remaining ticks of the current unstable-crackle burst. */
+    public int burstTicks;
+    /** Vibration hum (speedsters with the VIBRATION trait). */
+    public SpeedLoopSound vibrationLoop;
 
     SpeedsterFx(int entityId) {
         this.entityId = entityId;

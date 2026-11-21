@@ -3,6 +3,8 @@ package com.speedforce.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.speedforce.SpeedForce;
+import com.speedforce.client.fx.SpeedFxManager;
+import com.speedforce.client.fx.SpeedsterFx;
 import com.speedforce.power.LightningColor;
 import com.speedforce.power.SpeedData;
 import com.speedforce.power.SpeedStates;
@@ -28,8 +30,9 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  * Per-speedster body traits ({@link LightningColor.Trait}) while powered up:
  * <ul>
  *   <li>{@code GLOWING_EYES}: emissive red eyes drawn on the face and hat layer (visible in the dark);</li>
- *   <li>{@code VIBRATION}: the body jitters by a fresh tiny offset every frame, reading as a rapid blur; the local
- *       player's first-person hands shake too.</li>
+ *   <li>{@code VIBRATION}: while standing still, the body jitters by a fresh tiny offset every frame (a rapid
+ *       blur, with a humming loop played by {@link SpeedFxManager}); the local player's first-person hands shake
+ *       too. Stops while running so it never fights the running effects.</li>
  * </ul>
  */
 public final class SpeedsterTraitsRenderer {
@@ -37,12 +40,20 @@ public final class SpeedsterTraitsRenderer {
     private static final RandomSource JITTER = RandomSource.create();
     private static final float BODY_JITTER = 0.045f;
     private static final float HAND_JITTER = 0.012f;
+    private static final int FULL_BRIGHT = 0xF000F0;
 
     private static boolean pushed;
 
     private static boolean hasTrait(Player player, LightningColor.Trait trait) {
         SpeedData data = SpeedStates.get(player);
         return data.active() && data.color().has(trait);
+    }
+
+    /** Vibration only while standing still, so it never fights the running effects. */
+    private static boolean vibrating(Player player) {
+        if (!hasTrait(player, LightningColor.Trait.VIBRATION)) return false;
+        SpeedsterFx fx = SpeedFxManager.get(player.getId());
+        return fx == null || !fx.moving;
     }
 
     // ------------------------------------------------------------------ glowing eyes
@@ -66,10 +77,13 @@ public final class SpeedsterTraitsRenderer {
                            float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
                            float headPitch) {
             if (player.isInvisible() || !hasTrait(player, LightningColor.Trait.GLOWING_EYES)) return;
-            // Same technique as vanilla spider/enderman eyes: an emissive, full-bright overlay of the whole model whose
-            // texture is transparent except the eye pixels.
-            VertexConsumer consumer = buffers.getBuffer(RenderType.eyes(RED_EYES));
-            getParentModel().renderToBuffer(poseStack, consumer, 15728640, OverlayTexture.NO_OVERLAY);
+            // Two passes over the model with a texture that is transparent except two pixels per eye:
+            // 1) solid and full-bright, so the eyes are pure bright red whatever the skin underneath;
+            // 2) the emissive "eyes" pass (as spiders/endermen use) on top for the glow.
+            VertexConsumer solid = buffers.getBuffer(RenderType.entityCutoutNoCull(RED_EYES));
+            getParentModel().renderToBuffer(poseStack, solid, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            VertexConsumer glow = buffers.getBuffer(RenderType.eyes(RED_EYES));
+            getParentModel().renderToBuffer(poseStack, glow, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -77,7 +91,7 @@ public final class SpeedsterTraitsRenderer {
 
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         pushed = false;
-        if (!hasTrait(event.getEntity(), LightningColor.Trait.VIBRATION)) return;
+        if (!vibrating(event.getEntity())) return;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(jitter(BODY_JITTER), jitter(BODY_JITTER * 0.5f), jitter(BODY_JITTER));
@@ -93,7 +107,7 @@ public final class SpeedsterTraitsRenderer {
 
     public static void onRenderHand(RenderHandEvent event) {
         Player player = Minecraft.getInstance().player;
-        if (player == null || !hasTrait(player, LightningColor.Trait.VIBRATION)) return;
+        if (player == null || !vibrating(player)) return;
         event.getPoseStack().translate(jitter(HAND_JITTER), jitter(HAND_JITTER), 0);
     }
 

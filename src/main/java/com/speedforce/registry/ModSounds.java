@@ -18,6 +18,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CRACKLE = register("crackle");
     public static final DeferredHolder<SoundEvent, SoundEvent> SONIC_BOOM = register("sonic_boom");
     public static final DeferredHolder<SoundEvent, SoundEvent> STONE_HUM = register("stone_hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIBRATION_LOOP = register("vibration_loop");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(SpeedForce.id(name)));

@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
  * (heard on everyone) and rushing wind (local player only). Fades smoothly instead of cutting off.
  */
 public final class SpeedLoopSound extends AbstractTickableSoundInstance {
-    public enum Kind { ENERGY, WIND }
+    public enum Kind { ENERGY, WIND, VIBRATION }
 
     private final Player player;
     private final SpeedsterFx fx;
@@ -22,7 +22,11 @@ public final class SpeedLoopSound extends AbstractTickableSoundInstance {
     private boolean fading;
 
     public SpeedLoopSound(Player player, SpeedsterFx fx, Kind kind, boolean local) {
-        super(kind == Kind.WIND ? ModSounds.WIND_LOOP.get() : ModSounds.RUN_LOOP.get(), SoundSource.PLAYERS,
+        super(switch (kind) {
+            case WIND -> ModSounds.WIND_LOOP.get();
+            case VIBRATION -> ModSounds.VIBRATION_LOOP.get();
+            default -> ModSounds.RUN_LOOP.get();
+        }, SoundSource.PLAYERS,
                 SoundInstance.createUnseededRandom());
         this.player = player;
         this.fx = fx;
@@ -74,7 +78,11 @@ public final class SpeedLoopSound extends AbstractTickableSoundInstance {
         float levelFrac = SpeedLevels.fraction(fx.level());
         float targetVolume;
         float targetPitch;
-        if (kind == Kind.WIND) {
+        if (kind == Kind.VIBRATION) {
+            // Only while standing still: fades out as soon as the speedster starts running.
+            targetVolume = fx.isActive() && !fx.moving ? 0.9f : 0f;
+            targetPitch = 1.0f;
+        } else if (kind == Kind.WIND) {
             targetVolume = Mth.clamp((speed - 0.15f) / 0.6f, 0f, 1f) * 0.85f;
             targetPitch = 0.7f + speed * 0.8f;
         } else {

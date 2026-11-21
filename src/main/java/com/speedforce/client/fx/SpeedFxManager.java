@@ -152,17 +152,22 @@ public final class SpeedFxManager {
                 float trailRate = density * (1.0f + levelFactor * 1.5f + speedFactor * 2.5f);
                 for (int n = roll(trailRate); n > 0; n--) spawnTrailBolt(player, fx, data.color(), firstPerson, levelFactor);
             }
-            // Body crackle; some speedsters (e.g. blue) crackle far more intensely, with longer arcs.
-            float crackle = data.color().crackle;
-            float arcRate = density * crackle * (fx.moving ? 0.6f + levelFactor * 0.8f : 0.18f + (crackle - 1f) * 0.35f);
-            float maxArc = 0.8f + (crackle - 1f) * 0.35f;
+            float arcRate = density * (fx.moving ? 0.6f + levelFactor * 0.8f : 0.18f);
             for (int n = roll(arcRate); n > 0; n--) {
-                spawnBodyArc(player, fx, data.color(), firstPerson, 0.25f, maxArc, 2 + RANDOM.nextInt(2 + (int) crackle));
+                spawnBodyArc(player, fx, data.color(), firstPerson, 0.25f, 0.8f, 2 + RANDOM.nextInt(2));
             }
         }
 
 
-        float snapChance = (fx.moving ? 0.06f + speedFactor * 0.2f : 0.015f) * data.color().crackle;
+        // Unstable speedsters (blue) crackle erratically while standing still; never while running, so the trail
+        // stays clean.
+        if (!fx.moving && density > 0 && data.color().has(LightningColor.Trait.UNSTABLE_CRACKLE)) {
+            unstableCrackle(level, player, fx, data.color(), firstPerson, density);
+        } else {
+            fx.burstTicks = 0;
+        }
+
+        float snapChance = fx.moving ? 0.06f + speedFactor * 0.2f : 0.015f;
         if (data.color().isElectric() && RANDOM.nextFloat() < snapChance) {
             level.playLocalSound(player.getX() + RANDOM.nextGaussian() * 0.6, player.getY() + 1.0, player.getZ() + RANDOM.nextGaussian() * 0.6,
                     ModSounds.CRACKLE.get(), SoundSource.PLAYERS, 0.5f + RANDOM.nextFloat() * 0.4f, 0.8f + RANDOM.nextFloat() * 0.6f, false);
@@ -270,6 +275,30 @@ public final class SpeedFxManager {
         }
     }
 
+    /**
+     * Erratic crackling: long random gaps, then a short burst (1-4 ticks) of several flickering arcs of very different
+     * lengths and a sharp snap. Arcs live only 1-2 ticks, so the effect reads as unstable sparking, not a steady glow.
+     */
+    private static void unstableCrackle(ClientLevel level, Player player, SpeedsterFx fx, LightningColor color,
+                                        boolean firstPerson, float density) {
+        if (fx.burstTicks <= 0) {
+            if (RANDOM.nextFloat() >= 0.07f * density) return;
+            fx.burstTicks = 1 + RANDOM.nextInt(4);
+            level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), ModSounds.CRACKLE.get(), SoundSource.PLAYERS,
+                    0.7f + RANDOM.nextFloat() * 0.4f, 0.6f + RANDOM.nextFloat() * 0.9f, false);
+        }
+        fx.burstTicks--;
+        int arcs = 1 + RANDOM.nextInt(4);
+        for (int i = 0; i < arcs; i++) {
+            float max = RANDOM.nextFloat() < 0.3f ? 1.6f : 0.7f;
+            spawnBodyArc(player, fx, color, firstPerson, 0.2f, max, 1 + RANDOM.nextInt(2));
+        }
+        if (RANDOM.nextFloat() < 0.35f) {
+            level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), ModSounds.CRACKLE.get(), SoundSource.PLAYERS,
+                    0.35f + RANDOM.nextFloat() * 0.3f, 1.0f + RANDOM.nextFloat() * 0.6f, false);
+        }
+    }
+
     /** Point {@code distance} blocks back along the trail polyline (newest point first); clamps at the oldest point. */
     private static Vec3 pointAlongTrail(List<Vec3> trail, double distance) {
         double remaining = distance;
@@ -330,6 +359,15 @@ public final class SpeedFxManager {
             fx.windLoop.fadeOut();
             fx.windLoop = null;
         }
+        boolean vibrates = fx.lastState != null && fx.lastState.color().has(LightningColor.Trait.VIBRATION);
+        if (!vibrates && fx.vibrationLoop != null) {
+            fx.vibrationLoop.fadeOut();
+            fx.vibrationLoop = null;
+        }
+        if (vibrates && (fx.vibrationLoop == null || fx.vibrationLoop.isStopped() || !sounds.isActive(fx.vibrationLoop))) {
+            fx.vibrationLoop = new SpeedLoopSound(player, fx, SpeedLoopSound.Kind.VIBRATION, isLocal);
+            sounds.play(fx.vibrationLoop);
+        }
         if (electric && isLocal && (fx.windLoop == null || fx.windLoop.isStopped() || !sounds.isActive(fx.windLoop))) {
             fx.windLoop = new SpeedLoopSound(player, fx, SpeedLoopSound.Kind.WIND, true);
             sounds.play(fx.windLoop);
@@ -339,8 +377,10 @@ public final class SpeedFxManager {
     private static void stopLoops(SpeedsterFx fx) {
         if (fx.runLoop != null) fx.runLoop.fadeOut();
         if (fx.windLoop != null) fx.windLoop.fadeOut();
+        if (fx.vibrationLoop != null) fx.vibrationLoop.fadeOut();
         fx.runLoop = null;
         fx.windLoop = null;
+        fx.vibrationLoop = null;
     }
 
     /** Integer count with the fractional part used as a probability (smooth spawn rates at any tick rate). */

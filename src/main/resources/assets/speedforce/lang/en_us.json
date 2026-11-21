@@ -87,5 +87,6 @@
   "item.speedforce.velocity_9.use": "Drink: turns a speedster's lightning blue. Costs a quarter of your max health.",
   "message.speedforce.velocity9.blue": "Velocity 9 burns through your veins. Your lightning turns blue.",
   "message.speedforce.velocity9.nothing": "The serum burns, but without the Speed Force it does nothing.",
-  "message.speedforce.granted_lightning": "The lightning and the chemicals in your blood ignite the Speed Force. %s toggles super speed, %s / %s shift your speed (hold to sweep)."
+  "message.speedforce.granted_lightning": "The lightning and the chemicals in your blood ignite the Speed Force. %s toggles super speed, %s / %s shift your speed (hold to sweep).",
+  "subtitles.speedforce.vibration": "Speedster vibrates"
 }
