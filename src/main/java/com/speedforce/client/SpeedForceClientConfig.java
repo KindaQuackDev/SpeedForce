@@ -13,15 +13,12 @@ public final class SpeedForceClientConfig {
     public static final ModConfigSpec.BooleanValue SPEED_LINES;
     public static final ModConfigSpec.BooleanValue MOTION_BLUR;
     public static final ModConfigSpec.BooleanValue SHOW_HUD;
-    public static final ModConfigSpec.BooleanValue PARTICLES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("visuals");
         LIGHTNING_DENSITY = b.comment("Multiplier for how many lightning bolts speedsters throw off. 0 disables lightning.")
                 .defineInRange("lightningDensity", 1.0, 0.0, 3.0);
-        PARTICLES = b.comment("Sparks, dust kicked up from the ground and water spray.")
-                .define("particles", true);
         SPEED_LINES = b.comment("Radial speed lines on screen while running fast.")
                 .define("speedLines", true);
         MOTION_BLUR = b.comment("Radial motion blur, chromatic aberration and edge glow while running fast.")

@@ -6,6 +6,7 @@ import com.speedforce.client.fx.SpeedFxManager;
 import com.speedforce.client.fx.SpeedHud;
 import com.speedforce.client.fx.SpeedPostEffect;
 import com.speedforce.client.render.LightningRenderer;
+import com.speedforce.client.render.SpeedsterTraitsRenderer;
 import com.speedforce.power.SpeedStates;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -29,12 +30,16 @@ public final class SpeedForceClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modBus.addListener(ModKeyMappings::register);
+        modBus.addListener(SpeedsterTraitsRenderer::addLayers);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(SpeedForce.id("speed_hud"), SpeedHud::render));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(SpeedPostEffect.reloadListener()));
 
         IEventBus game = NeoForge.EVENT_BUS;
         game.addListener(SpeedForceClient::onClientTick);
         game.addListener(LightningRenderer::onRenderLevelStage);
+        game.addListener(SpeedsterTraitsRenderer::onRenderPlayerPre);
+        game.addListener(SpeedsterTraitsRenderer::onRenderPlayerPost);
+        game.addListener(SpeedsterTraitsRenderer::onRenderHand);
         game.addListener(SpeedPostEffect::onRenderLevelStage);
         game.addListener(CameraEffects::onComputeFovModifier);
         game.addListener(CameraEffects::onComputeFov);

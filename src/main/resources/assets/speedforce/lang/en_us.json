@@ -58,8 +58,6 @@
   "speedforce.configuration.relaxMovementCheck.tooltip": "Stops dedicated servers from rubber-banding speedsters with 'moved too quickly'.",
   "speedforce.configuration.lightningDensity": "Lightning Density",
   "speedforce.configuration.lightningDensity.tooltip": "How much lightning speedsters throw off. 0 turns lightning off.",
-  "speedforce.configuration.particles": "Particles",
-  "speedforce.configuration.particles.tooltip": "Sparks, embers, dust kicked up from the ground and water spray.",
   "speedforce.configuration.speedLines": "Speed Lines",
   "speedforce.configuration.speedLines.tooltip": "Streaks radiating from the edge of the screen while running fast.",
   "speedforce.configuration.motionBlur": "Motion Blur",

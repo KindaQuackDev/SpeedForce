@@ -15,16 +15,25 @@ public enum LightningColor implements StringRepresentable {
     WHITE("white", Style.ELECTRIC, 0xFFFFFF, 0xE6EFFF, 0x9FC2FF, 0xE6EFFF),
     /** Granted by being struck by lightning while under several potion effects. */
     YELLOW("yellow", Style.ELECTRIC, 0xFFFBE0, 0xFFE02E, 0xFFB000, 0xFFD21F),
-    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C),
+    /** Reverse-Flash style: glowing red eyes and a vibrating body while powered up. */
+    RED("red", Style.ELECTRIC, 0xFFD6CC, 0xFF2418, 0xC80000, 0xE8281C, 1.0f, Trait.GLOWING_EYES, Trait.VIBRATION),
     /** Pure white, no tint at all. */
     PURE_WHITE("pure_white", Style.ELECTRIC, 0xFFFFFF, 0xFFFFFF, 0xDADADA, 0xFFFFFF),
     /** Black bolts with a white outline. */
     BLACK("black", Style.DARK, 0x08080C, 0x000000, 0xFFFFFF, 0x3A3A3A),
     PURPLE("purple", Style.ELECTRIC, 0xF2DCFF, 0xB048FF, 0x6400D2, 0xA040F0),
     /** Velocity 9. */
-    BLUE("blue", Style.ELECTRIC, 0xDCEEFF, 0x3A8CFF, 0x003CFF, 0x3A8CFF),
+    BLUE("blue", Style.ELECTRIC, 0xDCEEFF, 0x3A8CFF, 0x003CFF, 0x3A8CFF, 3.0f),
     /** No lightning at all: only a rush of wind and dust behind the runner. */
     WIND("wind", Style.WIND, 0xFFFFFF, 0xEEF3F8, 0xC8D6E4, 0xDDE6EE);
+
+    /** Extra signature effects a speedster type can have. */
+    public enum Trait {
+        /** Red glowing eyes while powered up. */
+        GLOWING_EYES,
+        /** The body vibrates (rapid jitter) while powered up. */
+        VIBRATION
+    }
 
     /** How a colour is drawn. */
     public enum Style {
@@ -57,14 +66,27 @@ public enum LightningColor implements StringRepresentable {
     public final int glow;
     /** Colour used by the HUD gauge and particles. */
     public final int ui;
+    /** Multiplier for how much lightning crackles over the speedster's body (1 = normal). */
+    public final float crackle;
+    private final java.util.Set<Trait> traits;
 
     LightningColor(String name, Style style, int core, int mid, int glow, int ui) {
+        this(name, style, core, mid, glow, ui, 1.0f);
+    }
+
+    LightningColor(String name, Style style, int core, int mid, int glow, int ui, float crackle, Trait... traits) {
         this.name = name;
         this.style = style;
         this.core = core;
         this.mid = mid;
         this.glow = glow;
         this.ui = ui;
+        this.crackle = crackle;
+        this.traits = traits.length == 0 ? java.util.EnumSet.noneOf(Trait.class) : java.util.EnumSet.copyOf(java.util.List.of(traits));
+    }
+
+    public boolean has(Trait trait) {
+        return traits.contains(trait);
     }
 
     public boolean isElectric() {

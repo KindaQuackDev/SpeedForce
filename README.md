@@ -41,11 +41,11 @@ At the highest levels you will outrun chunk loading; the world ahead catches up 
 - Lightning trail and body arcs, drawn for every speedster you can see. Each speedster has a signature: white with a
   faint blue tint (Savitar, from the Philosopher's Stone), yellow (lightning strike), blue (Velocity 9), orange,
   red, pure white, purple, black (dark bolts with a white
-  outline), or wind (no lightning, just air streaks and dust)
+  outline), or wind (no lightning, just air streaks). Red speedsters also get glowing red eyes and a vibrating
+  body; blue speedsters crackle with far more lightning
 - Radial motion blur with chromatic fringing and edge glow, radial speed lines, FOV widening, camera shake and
   lean into turns
-- Sonic booms (shock ring, flash and camera punch) at Mach 1, 2 and 3
-- Ground debris, water spray, embers and sparks
+- Sonic booms (sound, lightning burst and camera punch) at Mach 1, 2 and 3
 - Speed gauge: a slim vertical bar on the right edge (live speed, linear up to Mach 3 with M1/M2/M3 marks, a notch for
   the selected level, m/s readout underneath); level changes and Mach barriers show on the action bar
 - Speed-modulated energy/wind loops plus power-up, power-down, gear-shift and crackle sounds

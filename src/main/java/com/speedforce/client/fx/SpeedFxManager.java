@@ -12,19 +12,11 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -160,17 +152,18 @@ public final class SpeedFxManager {
                 float trailRate = density * (1.0f + levelFactor * 1.5f + speedFactor * 2.5f);
                 for (int n = roll(trailRate); n > 0; n--) spawnTrailBolt(player, fx, data.color(), firstPerson, levelFactor);
             }
-            float arcRate = density * (fx.moving ? 0.6f + levelFactor * 0.8f : 0.18f);
+            // Body crackle; some speedsters (e.g. blue) crackle far more intensely, with longer arcs.
+            float crackle = data.color().crackle;
+            float arcRate = density * crackle * (fx.moving ? 0.6f + levelFactor * 0.8f : 0.18f + (crackle - 1f) * 0.35f);
+            float maxArc = 0.8f + (crackle - 1f) * 0.35f;
             for (int n = roll(arcRate); n > 0; n--) {
-                spawnBodyArc(player, fx, data.color(), firstPerson, 0.25f, 0.8f, 2 + RANDOM.nextInt(2));
+                spawnBodyArc(player, fx, data.color(), firstPerson, 0.25f, maxArc, 2 + RANDOM.nextInt(2 + (int) crackle));
             }
         }
 
-        if (SpeedForceClientConfig.get(SpeedForceClientConfig.PARTICLES, true)) {
-            spawnParticles(level, player, fx, data, speedFactor);
-        }
 
-        if (data.color().isElectric() && RANDOM.nextFloat() < (fx.moving ? 0.06f + speedFactor * 0.2f : 0.015f)) {
+        float snapChance = (fx.moving ? 0.06f + speedFactor * 0.2f : 0.015f) * data.color().crackle;
+        if (data.color().isElectric() && RANDOM.nextFloat() < snapChance) {
             level.playLocalSound(player.getX() + RANDOM.nextGaussian() * 0.6, player.getY() + 1.0, player.getZ() + RANDOM.nextGaussian() * 0.6,
                     ModSounds.CRACKLE.get(), SoundSource.PLAYERS, 0.5f + RANDOM.nextFloat() * 0.4f, 0.8f + RANDOM.nextFloat() * 0.6f, false);
         }
@@ -201,17 +194,6 @@ public final class SpeedFxManager {
         LightningColor color = SpeedStates.get(player).color();
         boolean firstPerson = isLocal && mc.options.getCameraType().isFirstPerson();
         for (int i = 0; i < 14; i++) spawnBodyArc(player, fx, color, firstPerson, 0.6f, 1.6f, 4 + RANDOM.nextInt(5));
-        if (SpeedForceClientConfig.get(SpeedForceClientConfig.PARTICLES, true)) {
-            for (int i = 0; i < 30; i++) {
-                Vec3 v = LightningBolt.randomUnit(RANDOM).scale(0.25);
-                level.addParticle(color.isElectric() ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.POOF,
-                        player.getX(), player.getY() + 1.0, player.getZ(), v.x, v.y, v.z);
-            }
-            DustParticleOptions dust = dust(color, 1.3f);
-            for (int i = 0; i < 20; i++) {
-                level.addParticle(dust, player.getRandomX(0.8), player.getRandomY(), player.getRandomZ(0.8), 0, 0.05, 0);
-            }
-        }
         fx.boomTier = 0;
         if (isLocal) {
             SpeedHud.onActivated(true);
@@ -222,11 +204,6 @@ public final class SpeedFxManager {
     private static void onDeactivate(ClientLevel level, Player player, SpeedsterFx fx, boolean isLocal) {
         level.playLocalSound(player.getX(), player.getY() + 1, player.getZ(), ModSounds.DEACTIVATE.get(), SoundSource.PLAYERS,
                 0.9f, 1.0f, false);
-        if (SpeedForceClientConfig.get(SpeedForceClientConfig.PARTICLES, true)) {
-            for (int i = 0; i < 12; i++) {
-                level.addParticle(ParticleTypes.SMOKE, player.getRandomX(0.6), player.getRandomY(), player.getRandomZ(0.6), 0, 0.03, 0);
-            }
-        }
         stopLoops(fx);
         if (isLocal) {
             SpeedHud.onActivated(false);
@@ -238,23 +215,6 @@ public final class SpeedFxManager {
         SpeedForce.LOGGER.debug("SpeedForce: Mach {} boom for {} at {} m/s", mach, player.getName().getString(), fx.speed * 20.0);
         level.playLocalSound(player.getX(), player.getY() + 1, player.getZ(), ModSounds.SONIC_BOOM.get(), SoundSource.PLAYERS,
                 isLocal ? 0.9f : 2.5f, 1.05f - mach * 0.1f + RANDOM.nextFloat() * 0.1f, false);
-        if (SpeedForceClientConfig.get(SpeedForceClientConfig.PARTICLES, true)) {
-            // A shock ring perpendicular to the direction of travel, left in the air behind the runner.
-            Vec3 forward = fx.direction;
-            Vec3 side = new Vec3(-forward.z, 0, forward.x);
-            Vec3 up = new Vec3(0, 1, 0);
-            Vec3 center = player.position().add(0, 1.0, 0).subtract(forward.scale(1.5));
-            int count = 24 + mach * 12;
-            double radius = 0.5 + mach * 0.3;
-            for (int i = 0; i < count; i++) {
-                double a = i / (double) count * Math.PI * 2;
-                Vec3 radial = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
-                Vec3 p = center.add(radial.scale(radius));
-                Vec3 v = radial.scale(0.35 + mach * 0.12);
-                level.addParticle(ParticleTypes.CLOUD, p.x, p.y, p.z, v.x, v.y, v.z);
-            }
-            level.addParticle(ParticleTypes.FLASH, center.x, center.y, center.z, 0, 0, 0);
-        }
         LightningColor color = SpeedStates.get(player).color();
         for (int i = 0; i < 6 + mach * 3; i++) spawnBodyArc(player, fx, color, isLocal, 0.8f, 2.0f, 5 + RANDOM.nextInt(4));
         if (isLocal) {
@@ -349,61 +309,7 @@ public final class SpeedFxManager {
         BOLTS.add(new LightningBolt(pts, 0.014f + RANDOM.nextFloat() * 0.012f, life, player.getId(), player.getId(), color, RANDOM.nextLong()));
     }
 
-    // ------------------------------------------------------------------ particles
 
-    private static void spawnParticles(ClientLevel level, Player player, SpeedsterFx fx, SpeedData data, float speedFactor) {
-        LightningColor color = data.color();
-        if (!fx.moving) {
-            if (color.isElectric() && RANDOM.nextFloat() < 0.15f) {
-                level.addParticle(ParticleTypes.ELECTRIC_SPARK, player.getRandomX(0.6), player.getRandomY(), player.getRandomZ(0.6), 0, 0, 0);
-            }
-            return;
-        }
-        Vec3 back = fx.direction.scale(-1);
-
-        // Glowing embers shed along the stretch just run.
-        DustParticleOptions dust = dust(color, 0.9f + RANDOM.nextFloat() * 0.6f);
-        int embers = 1 + (int) (speedFactor * 8);
-        for (int i = 0; i < embers; i++) {
-            Vec3 p = pointAlongTrail(fx.trail, RANDOM.nextDouble() * Math.max(1.5, fx.lastStep));
-            level.addParticle(dust, p.x + (RANDOM.nextDouble() - 0.5) * 0.8, p.y + RANDOM.nextDouble() * 1.8,
-                    p.z + (RANDOM.nextDouble() - 0.5) * 0.8, 0, 0, 0);
-        }
-        if (RANDOM.nextFloat() < 0.5f) {
-            level.addParticle(color.isElectric() ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CLOUD,
-                    player.getRandomX(0.8), player.getRandomY(), player.getRandomZ(0.8), back.x * 0.2, 0.05, back.z * 0.2);
-        }
-
-        double kick = 0.2 + speedFactor * 0.6;
-        BlockPos below = BlockPos.containing(player.getX(), player.getY() - 0.2, player.getZ());
-        if (level.getFluidState(below).is(FluidTags.WATER) || level.getFluidState(below.below()).is(FluidTags.WATER)) {
-            for (int i = 0; i < 2 + (int) (speedFactor * 8); i++) {
-                double sx = player.getX() + (RANDOM.nextDouble() - 0.5) * 0.8;
-                double sz = player.getZ() + (RANDOM.nextDouble() - 0.5) * 0.8;
-                level.addParticle(ParticleTypes.SPLASH, sx, player.getY() + 0.1, sz, back.x * kick, 0.3, back.z * kick);
-                if (RANDOM.nextFloat() < 0.4f) {
-                    level.addParticle(ParticleTypes.CLOUD, sx, player.getY() + 0.1, sz, back.x * kick * 0.5, 0.05, back.z * kick * 0.5);
-                }
-            }
-        } else if (player.onGround()) {
-            BlockState state = level.getBlockState(player.getOnPos());
-            if (!state.isAir() && state.getRenderShape() != RenderShape.INVISIBLE) {
-                BlockParticleOption debris = new BlockParticleOption(ParticleTypes.BLOCK, state);
-                for (int i = 0; i < 1 + (int) (speedFactor * 5); i++) {
-                    level.addParticle(debris, player.getX() + (RANDOM.nextDouble() - 0.5) * 0.6, player.getY() + 0.05,
-                            player.getZ() + (RANDOM.nextDouble() - 0.5) * 0.6,
-                            back.x * kick, 0.15 + RANDOM.nextDouble() * 0.2, back.z * kick);
-                }
-            }
-            if (speedFactor > 0.5f && RANDOM.nextFloat() < 0.3f) {
-                level.addParticle(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(), back.x * 0.1, 0.02, back.z * 0.1);
-            }
-        }
-    }
-
-    private static DustParticleOptions dust(LightningColor color, float scale) {
-        return new DustParticleOptions(new Vector3f(LightningColor.r(color.ui), LightningColor.g(color.ui), LightningColor.b(color.ui)), scale);
-    }
 
     // ------------------------------------------------------------------ sounds
 
