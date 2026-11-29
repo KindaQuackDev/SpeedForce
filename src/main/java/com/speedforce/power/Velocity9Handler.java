@@ -2,6 +2,7 @@ package com.speedforce.power;
 
 import com.speedforce.registry.ModAttachments;
 import com.speedforce.registry.ModBrewing;
+import com.speedforce.registry.ModDamageTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,7 +73,8 @@ public final class Velocity9Handler {
         float damage = nextDoseDamage(player);
         Velocity9Data data = get(player);
         player.setData(ModAttachments.VELOCITY_9, data.withDoses(data.doses() + 1));
-        player.hurt(player.damageSources().magic(), damage);
+        // Own damage type so a fatal dose reads "<player> overdosed".
+        player.hurt(ModDamageTypes.overdose(player), damage);
         if (player.isDeadOrDying()) return;
 
         if (SpeedStates.get(player).speedster() && !isTemporary(player)) {

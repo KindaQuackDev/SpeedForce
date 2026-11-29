@@ -104,5 +104,6 @@
   "commands.speedforce.give.already": "%s already has speed powers",
   "commands.speedforce.give.selector": "Only a single player name or @s can be given speed powers, not %s",
   "key.speedforce.phase": "Phase (hold)",
-  "key.speedforce.ability.idle_vibration": "Toggle Idle Vibration"
+  "key.speedforce.ability.idle_vibration": "Toggle Idle Vibration",
+  "death.attack.speedforce.overdose": "%1$s overdosed"
 }

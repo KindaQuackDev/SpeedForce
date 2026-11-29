@@ -31,7 +31,7 @@ swiftness, not the plain or long one) and an **echo shard**. Drinking it:
   Gaining powers for real (Philosopher's Stone or lightning strike) while on Velocity 9 makes them permanent. Dying
   ends temporary powers.
 - **every dose hurts more than the last:** a quarter of your max health plus half a heart for each earlier dose, with
-  or without powers, until it kills you. The count resets when you die.
+  or without powers, until it kills you ("<player> overdosed"). The count resets when you die.
 
 **Speed levels:** 44 fine-grained levels from 8 m/s up to **Mach 3** (1029 m/s): ~14% steps up to **Mach 1**
 (level 30, 343 m/s), then **Mach 2** (level 38) and **Mach 3** (level 44). Only the Mach levels have titles. Servers

@@ -203,6 +203,14 @@ public final class Velocity9GameTests {
             helper.assertFalse(player.isDeadOrDying(), "Three doses should leave the player alive");
             drink(helper, player);
             helper.assertTrue(player.isDeadOrDying(), "The fourth dose should kill, health " + player.getHealth());
+            // The fatal dose's death message reads "<player> overdosed".
+            var source = player.getLastDamageSource();
+            helper.assertTrue(source != null && source.is(com.speedforce.registry.ModDamageTypes.OVERDOSE),
+                    "Fatal damage should be an overdose, got " + source);
+            var message = source.getLocalizedDeathMessage(player).getContents();
+            helper.assertTrue(message instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                            && t.getKey().equals("death.attack.speedforce.overdose"),
+                    "Death message should be the overdose one, got " + message);
             player.discard();
             helper.succeed();
         });
