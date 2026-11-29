@@ -17,10 +17,9 @@ screen and sound effects. The stone's power is Savitar's: white lightning with a
 All keys are rebindable under *Controls → SpeedForce*.
 
 **Getting powers** (permanent, kept through death). Each origin gives its own lightning colour:
-- **Philosopher's Stone** (white / Savitar lightning): use (right-click) it; it is consumed. Creative tab,
-  `/give @s speedforce:philosophers_stone`, or craft it (temporary recipe, unlocked by picking up a dragon egg):
-  a **dragon egg in the centre**, surrounded in any order by a netherite ingot, diamond, emerald, amethyst shard, echo
-  shard, nether star, prismarine crystals and a heart of the sea.
+- **Philosopher's Stone** (white / Savitar lightning): use (right-click) it; it is consumed. It can't be crafted:
+  find one in a **desert temple** chest (very rare, 1% per chest), or get it from the creative tab or
+  `/give @s speedforce:philosophers_stone`.
 - **Struck by lightning** (yellow lightning): get hit by lightning while you have **at least 3 potion effects** active.
 
 **Velocity 9:** a drinkable vial of red serum. Brew it in a brewing stand from a **Potion of Swiftness II** (strong

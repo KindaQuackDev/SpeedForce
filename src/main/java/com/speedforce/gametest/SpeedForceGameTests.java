@@ -40,6 +40,7 @@ import java.util.List;
 @GameTestHolder(SpeedForce.MODID)
 @PrefixGameTestTemplate(false)
 public final class SpeedForceGameTests {
+    /** The ingredients of the old (removed) dragon-egg recipe, around the egg. */
     private static final List<Item> RING = List.of(Items.NETHERITE_INGOT, Items.DIAMOND, Items.EMERALD, Items.AMETHYST_SHARD,
             Items.ECHO_SHARD, Items.NETHER_STAR, Items.PRISMARINE_CRYSTALS, Items.HEART_OF_THE_SEA);
 
@@ -59,28 +60,11 @@ public final class SpeedForceGameTests {
                 .orElse(ItemStack.EMPTY);
     }
 
+    /** The stone is found, not crafted: its old dragon-egg recipe was removed. */
     @GameTest(template = "empty")
-    public static void stoneRecipeAcceptsAnyRingOrder(GameTestHelper helper) {
-        // Two different arrangements of the outer ring must both work.
-        List<Item> reversed = new ArrayList<>(RING);
-        java.util.Collections.reverse(reversed);
-        List<Item> shuffled = List.of(Items.ECHO_SHARD, Items.HEART_OF_THE_SEA, Items.DIAMOND, Items.NETHER_STAR,
-                Items.NETHERITE_INGOT, Items.PRISMARINE_CRYSTALS, Items.AMETHYST_SHARD, Items.EMERALD);
-        for (List<Item> ring : List.of(RING, reversed, shuffled)) {
-            ItemStack result = craft(helper, grid(Items.DRAGON_EGG, ring));
-            helper.assertTrue(result.is(ModItems.PHILOSOPHERS_STONE.get()),
-                    "Expected a Philosopher's Stone for ring " + ring + " but got " + result);
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void stoneRecipeNeedsEggInCentre(GameTestHelper helper) {
-        // Egg swapped into a corner, diamond in the middle: same items, wrong layout.
-        List<Item> ring = new ArrayList<>(RING);
-        ring.set(ring.indexOf(Items.DIAMOND), Items.DRAGON_EGG);
-        ItemStack result = craft(helper, grid(Items.DIAMOND, ring));
-        helper.assertTrue(result.isEmpty(), "Recipe must not match without the dragon egg in the centre, got " + result);
+    public static void stoneCannotBeCrafted(GameTestHelper helper) {
+        ItemStack result = craft(helper, grid(Items.DRAGON_EGG, RING));
+        helper.assertTrue(result.isEmpty(), "The Philosopher's Stone recipe should be gone, got " + result);
         helper.succeed();
     }
 
@@ -340,15 +324,6 @@ public final class SpeedForceGameTests {
         var offJson = SpeedData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, off).getOrThrow();
         SpeedData offLoaded = SpeedData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, offJson).getOrThrow();
         helper.assertFalse(offLoaded.has(SpeedAbility.VIBRATION), "Idle vibration off was lost on load: " + offJson);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void stoneRecipeNeedsEveryRingItem(GameTestHelper helper) {
-        List<Item> ring = new ArrayList<>(RING);
-        ring.set(ring.indexOf(Items.NETHER_STAR), Items.DIAMOND); // two diamonds, no nether star
-        ItemStack result = craft(helper, grid(Items.DRAGON_EGG, ring));
-        helper.assertTrue(result.isEmpty(), "Recipe must not match with a missing ring ingredient, got " + result);
         helper.succeed();
     }
 }

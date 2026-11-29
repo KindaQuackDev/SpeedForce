@@ -9,7 +9,6 @@ import com.speedforce.power.SpeedPowerHandler;
 import com.speedforce.registry.ModAttachments;
 import com.speedforce.registry.ModCreativeTabs;
 import com.speedforce.registry.ModItems;
-import com.speedforce.registry.ModRecipes;
 import com.speedforce.registry.ModSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -36,7 +35,6 @@ public final class SpeedForce {
         ModSounds.SOUNDS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
-        ModRecipes.SERIALIZERS.register(modBus);
 
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.COMMON, SpeedForceConfig.SPEC);
