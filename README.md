@@ -18,7 +18,7 @@ All keys are rebindable under *Controls → SpeedForce*.
 
 **Getting powers** (permanent, kept through death). Each origin gives its own lightning colour:
 - **Philosopher's Stone** (white / Savitar lightning): use (right-click) it; it is consumed. It can't be crafted:
-  find one in a **desert temple** chest (very rare, 1% per chest), or get it from the creative tab or
+  find one in a **desert temple** chest (very rare, 0.1% per chest), or get it from the creative tab or
   `/give @s speedforce:philosophers_stone`.
 - **Struck by lightning** (yellow lightning): get hit by lightning while you have **at least 3 potion effects** active.
 
