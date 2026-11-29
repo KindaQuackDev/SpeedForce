@@ -53,7 +53,7 @@
   "speedforce.configuration.hungerAtTop": "Hunger Drain",
   "speedforce.configuration.hungerAtTop.tooltip": "Food exhaustion per tick while sprinting at the top speed level. Scales down at lower levels. 0 disables.",
   "speedforce.configuration.waterRunningMinSpeed": "Water Running Speed (m/s)",
-  "speedforce.configuration.waterRunningMinSpeed.tooltip": "How fast you must actually be running to cross water. 0 disables water running.",
+  "speedforce.configuration.waterRunningMinSpeed.tooltip": "How fast you must actually be running to cross water (and lava, with Fire Resistance). Jumping or falling onto it at speed works too. 0 disables water and lava running.",
   "speedforce.configuration.relaxMovementCheck": "Allow Fast Movement on Servers",
   "speedforce.configuration.relaxMovementCheck.tooltip": "Stops dedicated servers from rubber-banding speedsters with 'moved too quickly'.",
   "speedforce.configuration.lightningDensity": "Lightning Density",

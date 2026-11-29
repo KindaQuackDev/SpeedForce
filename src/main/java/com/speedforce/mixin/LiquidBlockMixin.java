@@ -2,7 +2,6 @@ package com.speedforce.mixin;
 
 import com.speedforce.power.SpeedsterAbilities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -18,10 +17,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Water running. Vanilla's "stand on fluid" shape (made for striders on lava) is only half a block tall, which leaves
+ * Water (and, with Fire Resistance, lava) running. Vanilla's "stand on fluid" shape (made for striders on lava) is only half a block tall, which leaves
  * a player's feet below the waterline: they count as in water, vanilla cancels their sprint, and they sink. Speedsters
  * instead get a 15/16-high surface just above the water's 8/9 fluid height, so they stay dry, keep sprinting and
- * keep their ground speed. Only the top water block of a column is solid, and only from above.
+ * keep their ground speed. Only the top fluid block of a column is solid, and only from above.
  */
 @Mixin(LiquidBlock.class)
 public abstract class LiquidBlockMixin {
@@ -33,10 +32,9 @@ public abstract class LiquidBlockMixin {
                                        CallbackInfoReturnable<VoxelShape> cir) {
         if (!(context instanceof EntityCollisionContext entityContext)) return;
         if (!(entityContext.getEntity() instanceof Player player)) return;
-        if (!state.getFluidState().is(FluidTags.WATER)) return;
-        if (level.getFluidState(pos.above()).is(FluidTags.WATER)) return;
+        if (!level.getFluidState(pos.above()).isEmpty()) return;
         if (!context.isAbove(SPEEDFORCE$WATER_SURFACE, pos, true)) return;
-        if (SpeedsterAbilities.canRunOnWater(player)) {
+        if (SpeedsterAbilities.canRunOnFluid(player, state.getFluidState())) {
             cir.setReturnValue(SPEEDFORCE$WATER_SURFACE);
         }
     }

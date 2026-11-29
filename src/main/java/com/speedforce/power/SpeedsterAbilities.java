@@ -1,7 +1,10 @@
 package com.speedforce.power;
 
 import com.speedforce.config.SpeedForceConfig;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.material.FluidState;
 
 /** Side-neutral checks for passive speedster abilities (used by mixins on both client and server). */
 public final class SpeedsterAbilities {
@@ -11,7 +14,17 @@ public final class SpeedsterAbilities {
         double minSpeed = SpeedForceConfig.getOr(SpeedForceConfig.WATER_RUNNING_MIN_SPEED, 80.0);
         if (minSpeed <= 0) return false;
         if (!SpeedStates.get(player).active()) return false;
-        return SpeedMotion.of(player).metersPerSecond() >= minSpeed;
+        return SpeedMotion.of(player).runningMetersPerSecond() >= minSpeed;
+    }
+
+    /**
+     * Whether the speedster can run across this fluid: water at the water-running speed, and lava at the same speed
+     * but only with Fire Resistance.
+     */
+    public static boolean canRunOnFluid(Player player, FluidState fluid) {
+        if (fluid.is(FluidTags.WATER)) return canRunOnWater(player);
+        if (fluid.is(FluidTags.LAVA)) return player.hasEffect(MobEffects.FIRE_RESISTANCE) && canRunOnWater(player);
+        return false;
     }
 
     /**

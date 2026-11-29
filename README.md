@@ -38,7 +38,8 @@ swiftness, not the plain or long one) and an **echo shard**. Drinking it:
 can cap the top level in `config/speedforce-common.toml`.
 
 While powered: step up full blocks, take reduced fall damage and attack faster. At **80 m/s or more** you run across
-water. Each Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
+water, and across lava too if you have **Fire Resistance**; jumping or falling onto it at speed lands you on the
+surface. Each Mach barrier you break sets off a sonic boom. Super speed burns extra hunger.
 
 At the highest levels you will outrun chunk loading; the world ahead catches up when you slow down.
 
