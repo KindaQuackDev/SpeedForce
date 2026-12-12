@@ -13,3 +13,19 @@ bin/
 .project
 .settings/
 __pycache__/
+tools/
+
+# Logs and crash output
+*.log
+logs/
+crash-reports/
+
+# Secrets and local machine config
+.env
+*.jks
+*.keystore
+local.properties
+
+# OS clutter
+Thumbs.db
+.DS_Store
